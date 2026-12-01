@@ -22,8 +22,8 @@ enum ChatPhase {
 /// 음성인식/음성합성/AI 응답은 현재 타이머 기반 시뮬레이션.
 class PracticeController extends ChangeNotifier {
   PracticeController({required this.config, required this.voiceInputMode})
-      : inputMode = config.inputMode,
-        startedAt = DateTime.now();
+    : inputMode = config.inputMode,
+      startedAt = DateTime.now();
 
   final PracticeConfig config;
   final VoiceInputMode voiceInputMode;

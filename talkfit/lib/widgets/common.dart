@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-String formatDate(DateTime d) =>
-    '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
+String formatDate(DateTime d) => '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
 
 String formatDateTime(DateTime d) =>
     '${formatDate(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
@@ -95,14 +94,16 @@ class SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            if (icon != null) ...[
-              IconTile(icon: icon!, color: ai ? TalkColors.accent : TalkColors.primary, size: 32),
-              const SizedBox(width: 10),
+          Row(
+            children: [
+              if (icon != null) ...[
+                IconTile(icon: icon!, color: ai ? TalkColors.accent : TalkColors.primary, size: 32),
+                const SizedBox(width: 10),
+              ],
+              Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+              ?trailing,
             ],
-            Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-            ?trailing,
-          ]),
+          ),
           const SizedBox(height: 16),
           child,
         ],
@@ -123,10 +124,7 @@ class IconTile extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(size * 0.3),
-      ),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(size * 0.3)),
       child: Icon(icon, color: color, size: size * 0.52),
     );
   }
@@ -144,10 +142,16 @@ class Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 4)],
-        Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 4)],
+          Text(
+            label,
+            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -164,11 +168,19 @@ class ScoreBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 52),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(score?.toString() ?? '-',
-            style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 16, height: 1.1)),
-        Text(gradeLabel(score), style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600)),
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            score?.toString() ?? '-',
+            style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 16, height: 1.1),
+          ),
+          Text(
+            gradeLabel(score),
+            style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -186,13 +198,20 @@ class ScoreRing extends StatelessWidget {
       child: CustomPaint(
         painter: _RingPainter((score ?? 0) / 100),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(score?.toString() ?? '-',
-                style: TextStyle(fontSize: size * 0.3, fontWeight: FontWeight.w800, color: TalkColors.text, height: 1)),
-            const SizedBox(height: 4),
-            Text(score == null ? '평가 불가' : '/ 100 · ${gradeLabel(score)}',
-                style: TextStyle(fontSize: size * 0.09, color: TalkColors.textSecondary, fontWeight: FontWeight.w600)),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                score?.toString() ?? '-',
+                style: TextStyle(fontSize: size * 0.3, fontWeight: FontWeight.w800, color: TalkColors.text, height: 1),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                score == null ? '평가 불가' : '/ 100 · ${gradeLabel(score)}',
+                style: TextStyle(fontSize: size * 0.09, color: TalkColors.textSecondary, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -207,11 +226,16 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final stroke = size.width * 0.08;
     final rect = (Offset.zero & size).deflate(stroke / 2);
-    canvas.drawArc(rect, 0, math.pi * 2, false,
-        Paint()
-          ..color = TalkColors.border
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke);
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..color = TalkColors.border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
     if (value <= 0) return;
     canvas.drawArc(
       rect,
@@ -250,9 +274,11 @@ class EmptyState extends StatelessWidget {
           children: [
             IconTile(icon: icon, size: 72),
             const SizedBox(height: 16),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: TalkColors.textSecondary, height: 1.6)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: TalkColors.textSecondary, height: 1.6),
+            ),
             if (action != null) ...[const SizedBox(height: 20), action!],
           ],
         ),
@@ -280,7 +306,9 @@ class SimpleLineChart extends StatelessWidget {
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: CustomPaint(painter: _LinePainter(values: values, labels: labels, line: color)),
+      child: CustomPaint(
+        painter: _LinePainter(values: values, labels: labels, line: color),
+      ),
     );
   }
 }
@@ -303,7 +331,10 @@ class _LinePainter extends CustomPainter {
 
     void label(String s, Offset o, {bool center = false}) {
       final tp = TextPainter(
-        text: TextSpan(text: s, style: const TextStyle(fontSize: 11, color: TalkColors.textSecondary)),
+        text: TextSpan(
+          text: s,
+          style: const TextStyle(fontSize: 11, color: TalkColors.textSecondary),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, center ? o - Offset(tp.width / 2, 0) : o - Offset(0, tp.height / 2));
@@ -353,12 +384,13 @@ class _LinePainter extends CustomPainter {
     for (var i = 0; i < pts.length; i++) {
       canvas.drawCircle(pts[i], 5, Paint()..color = Colors.white);
       canvas.drawCircle(
-          pts[i],
-          5,
-          Paint()
-            ..color = line
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5);
+        pts[i],
+        5,
+        Paint()
+          ..color = line
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
       if (i < labels.length) label(labels[i], Offset(pts[i].dx, size.height - 16), center: true);
     }
   }

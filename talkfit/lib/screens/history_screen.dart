@@ -17,11 +17,11 @@ enum ScoreFilter {
   final String label;
 
   bool test(int? s) => switch (this) {
-        ScoreFilter.all => true,
-        ScoreFilter.high => s != null && s >= 80,
-        ScoreFilter.mid => s != null && s >= 60 && s < 80,
-        ScoreFilter.low => s == null || s < 60,
-      };
+    ScoreFilter.all => true,
+    ScoreFilter.high => s != null && s >= 80,
+    ScoreFilter.mid => s != null && s >= 60 && s < 80,
+    ScoreFilter.low => s == null || s < 60,
+  };
 }
 
 class HistoryScreen extends StatefulWidget {
@@ -46,11 +46,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
   bool get _hasFilter => _search.text.isNotEmpty || _type != null || _score != ScoreFilter.all || _range != null;
 
   void _resetFilter() => setState(() {
-        _search.clear();
-        _type = null;
-        _score = ScoreFilter.all;
-        _range = null;
-      });
+    _search.clear();
+    _type = null;
+    _score = ScoreFilter.all;
+    _range = null;
+  });
 
   List<PracticeRecord> _filter(List<PracticeRecord> all) {
     final q = _search.text.trim();
@@ -181,7 +181,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     for (final p in PracticeType.values)
                       ChoiceChip(
-                        avatar: Icon(p.icon, size: 16, color: _type == p ? TalkColors.primary : TalkColors.textSecondary),
+                        avatar: Icon(
+                          p.icon,
+                          size: 16,
+                          color: _type == p ? TalkColors.primary : TalkColors.textSecondary,
+                        ),
                         label: Text(p.label),
                         selected: _type == p,
                         onSelected: (_) => setState(() => _type = p),
@@ -190,8 +194,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     PopupMenuButton<ScoreFilter>(
                       initialValue: _score,
                       onSelected: (v) => setState(() => _score = v),
-                      itemBuilder: (_) =>
-                          [for (final f in ScoreFilter.values) PopupMenuItem(value: f, child: Text(f.label))],
+                      itemBuilder: (_) => [
+                        for (final f in ScoreFilter.values) PopupMenuItem(value: f, child: Text(f.label)),
+                      ],
                       child: Chip(
                         avatar: const Icon(Icons.filter_list_rounded, size: 16, color: TalkColors.textSecondary),
                         label: Text(_score.label),
@@ -201,7 +206,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     InputChip(
                       avatar: const Icon(Icons.calendar_today_rounded, size: 15, color: TalkColors.textSecondary),
                       label: Text(
-                          _range == null ? '기간 선택' : '${formatDate(_range!.start)} ~ ${formatDate(_range!.end)}'),
+                        _range == null ? '기간 선택' : '${formatDate(_range!.start)} ~ ${formatDate(_range!.end)}',
+                      ),
                       backgroundColor: _range == null ? TalkColors.card : TalkColors.primarySoft,
                       onPressed: _pickRange,
                       onDeleted: _range == null ? null : () => setState(() => _range = null),
@@ -212,11 +218,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          Row(children: [
-            Text('총 ${list.length}개', style: t.titleSmall),
-            const Spacer(),
-            if (_hasFilter) TextButton(onPressed: _resetFilter, child: const Text('필터 초기화')),
-          ]),
+          Row(
+            children: [
+              Text('총 ${list.length}개', style: t.titleSmall),
+              const Spacer(),
+              if (_hasFilter) TextButton(onPressed: _resetFilter, child: const Text('필터 초기화')),
+            ],
+          ),
           const SizedBox(height: 8),
 
           // ── 목록 ──
@@ -258,8 +266,7 @@ class _RecordCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = record;
     final t = Theme.of(context).textTheme;
-    final time =
-        '${r.startedAt.hour.toString().padLeft(2, '0')}:${r.startedAt.minute.toString().padLeft(2, '0')}';
+    final time = '${r.startedAt.hour.toString().padLeft(2, '0')}:${r.startedAt.minute.toString().padLeft(2, '0')}';
     return BrandCard(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ResultScreen(record: r))),
@@ -278,11 +285,7 @@ class _RecordCard extends StatelessWidget {
             ),
           ),
           ScoreBadge(score: r.overall),
-          IconButton(
-            tooltip: '삭제',
-            icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: onDelete,
-          ),
+          IconButton(tooltip: '삭제', icon: const Icon(Icons.delete_outline_rounded), onPressed: onDelete),
         ],
       ),
     );

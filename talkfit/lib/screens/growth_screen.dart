@@ -44,7 +44,10 @@ class _GrowthScreenState extends State<GrowthScreen> {
           : _analysis(context, records);
     }
 
-    return Scaffold(appBar: AppBar(title: const Text('AI 성장 분석')), body: body);
+    return Scaffold(
+      appBar: AppBar(title: const Text('AI 성장 분석')),
+      body: body,
+    );
   }
 
   Widget _analysis(BuildContext context, List<PracticeRecord> records) {
@@ -77,39 +80,56 @@ class _GrowthScreenState extends State<GrowthScreen> {
 
     // ── 요약 지표 ──
     Widget kpi(String label, String value, IconData icon, Color color, {String? sub}) => BrandCard(
-          padding: const EdgeInsets.all(18),
-          child: Row(children: [
-            IconTile(icon: icon, color: color, size: 42),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          IconTile(icon: icon, color: color, size: 42),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(label, style: t.labelMedium),
                 const SizedBox(height: 2),
                 Text(value, style: t.titleLarge),
-                if (sub != null) Text(sub, style: t.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
-              ]),
+                if (sub != null)
+                  Text(
+                    sub,
+                    style: t.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600),
+                  ),
+              ],
             ),
-          ]),
-        );
+          ),
+        ],
+      ),
+    );
 
     final kpis = [
-      kpi('종합 점수 변화', '${overall.first} → ${overall.last}', diff >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-          diff >= 0 ? TalkColors.success : TalkColors.danger,
-          sub: diff >= 0 ? '$diff점 상승' : '${-diff}점 하락'),
+      kpi(
+        '종합 점수 변화',
+        '${overall.first} → ${overall.last}',
+        diff >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+        diff >= 0 ? TalkColors.success : TalkColors.danger,
+        sub: diff >= 0 ? '$diff점 상승' : '${-diff}점 하락',
+      ),
       kpi('평균 점수', '$avg점', Icons.speed_rounded, TalkColors.primary, sub: '총 ${records.length}회 연습'),
-      kpi('가장 강한 항목', strongest.label, Icons.emoji_events_outlined, TalkColors.accent,
-          sub: '평균 ${avgByMetric[strongest]!.round()}점'),
+      kpi(
+        '가장 강한 항목',
+        strongest.label,
+        Icons.emoji_events_outlined,
+        TalkColors.accent,
+        sub: '평균 ${avgByMetric[strongest]!.round()}점',
+      ),
     ];
 
     return PageBody(
       children: [
         if (wide)
-          Row(children: [
-            for (var i = 0; i < kpis.length; i++) ...[
-              if (i > 0) const SizedBox(width: 16),
-              Expanded(child: kpis[i]),
+          Row(
+            children: [
+              for (var i = 0; i < kpis.length; i++) ...[if (i > 0) const SizedBox(width: 16), Expanded(child: kpis[i])],
             ],
-          ])
+          )
         else
           for (final k in kpis) Padding(padding: const EdgeInsets.only(bottom: 12), child: k),
         const SizedBox(height: 16),
@@ -122,7 +142,10 @@ class _GrowthScreenState extends State<GrowthScreen> {
         SectionCard(
           title: '항목별 성장',
           icon: Icons.stacked_line_chart_rounded,
-          trailing: Text('평균 ${avgByMetric[_metric]!.round()}점', style: t.labelLarge?.copyWith(color: TalkColors.accent)),
+          trailing: Text(
+            '평균 ${avgByMetric[_metric]!.round()}점',
+            style: t.labelLarge?.copyWith(color: TalkColors.accent),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -145,12 +168,17 @@ class _GrowthScreenState extends State<GrowthScreen> {
         ),
         const SizedBox(height: 16),
         if (wide)
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: _rankCard(context, '반복적으로 나타나는 강점', Icons.thumb_up_alt_rounded, TalkColors.success, strengths)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _rankCard(context, '반복적으로 나타나는 강점', Icons.thumb_up_alt_rounded, TalkColors.success, strengths),
+              ),
               const SizedBox(width: 16),
-              Expanded(child: _rankCard(context, '자주 나타나는 답변 문제', Icons.warning_amber_rounded, TalkColors.warning, problems)),
-            ]),
+              Expanded(
+                child: _rankCard(context, '자주 나타나는 답변 문제', Icons.warning_amber_rounded, TalkColors.warning, problems),
+              ),
+            ],
           )
         else ...[
           _rankCard(context, '반복적으로 나타나는 강점', Icons.thumb_up_alt_rounded, TalkColors.success, strengths),
@@ -171,15 +199,18 @@ class _GrowthScreenState extends State<GrowthScreen> {
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('AI 추천 개선 방향', style: t.titleMedium?.copyWith(color: TalkColors.accent)),
-                  const SizedBox(height: 6),
-                  Text(
-                    '최근 연습에서 평균 점수가 가장 낮은 항목은 "${weakest.label}"(${avgByMetric[weakest]!.round()}점)입니다. '
-                    '${weakest.description}에 집중해 다음 연습을 진행해 보세요.',
-                    style: const TextStyle(height: 1.6),
-                  ),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('AI 추천 개선 방향', style: t.titleMedium?.copyWith(color: TalkColors.accent)),
+                    const SizedBox(height: 6),
+                    Text(
+                      '최근 연습에서 평균 점수가 가장 낮은 항목은 "${weakest.label}"(${avgByMetric[weakest]!.round()}점)입니다. '
+                      '${weakest.description}에 집중해 다음 연습을 진행해 보세요.',
+                      style: const TextStyle(height: 1.6),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -193,27 +224,34 @@ class _GrowthScreenState extends State<GrowthScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            IconTile(icon: icon, color: color, size: 32),
-            const SizedBox(width: 10),
-            Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-          ]),
+          Row(
+            children: [
+              IconTile(icon: icon, color: color, size: 32),
+              const SizedBox(width: 10),
+              Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+            ],
+          ),
           const SizedBox(height: 12),
           for (var i = 0; i < items.length; i++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
-                  child: Text('${i + 1}', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(items[i].key)),
-                Text('${items[i].value}회', style: Theme.of(context).textTheme.bodySmall),
-              ]),
+              child: Row(
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+                    child: Text(
+                      '${i + 1}',
+                      style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(items[i].key)),
+                  Text('${items[i].value}회', style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
             ),
         ],
       ),

@@ -14,14 +14,25 @@ class TalkLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final symbol = SizedBox.square(dimension: size, child: const CustomPaint(painter: _SymbolPainter()));
+    final symbol = SizedBox.square(
+      dimension: size,
+      child: const CustomPaint(painter: _SymbolPainter()),
+    );
     if (!showWordmark) return symbol;
 
     final word = Text.rich(
-      TextSpan(children: [
-        TextSpan(text: 'Talk', style: TextStyle(color: TalkColors.text)),
-        TextSpan(text: 'Fit', style: TextStyle(color: TalkColors.primary)),
-      ]),
+      TextSpan(
+        children: [
+          TextSpan(
+            text: 'Talk',
+            style: TextStyle(color: TalkColors.text),
+          ),
+          TextSpan(
+            text: 'Fit',
+            style: TextStyle(color: TalkColors.primary),
+          ),
+        ],
+      ),
       style: TextStyle(fontSize: size * 0.68, fontWeight: FontWeight.w800, letterSpacing: -0.5, height: 1.1),
     );
 
@@ -36,8 +47,10 @@ class TalkLogo extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   word,
-                  Text(slogan,
-                      style: TextStyle(fontSize: size * 0.3, color: TalkColors.textSecondary, height: 1.4)),
+                  Text(
+                    slogan,
+                    style: TextStyle(fontSize: size * 0.3, color: TalkColors.textSecondary, height: 1.4),
+                  ),
                 ],
               )
             : word,
@@ -62,10 +75,7 @@ class _SymbolPainter extends CustomPainter {
       ..addRRect(body)
       ..addPath(tail, Offset.zero);
 
-    canvas.drawPath(
-      bubble,
-      Paint()..shader = TalkColors.gradient.createShader(Offset.zero & size),
-    );
+    canvas.drawPath(bubble, Paint()..shader = TalkColors.gradient.createShader(Offset.zero & size));
 
     // 음성 파형
     final bar = Paint()

@@ -36,20 +36,25 @@ class SettingsScreen extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: app.isLoggedIn
-                      ? Text(app.nickname!.characters.first.toUpperCase(),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18))
+                      ? Text(
+                          app.nickname!.characters.first.toUpperCase(),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
+                        )
                       : const Icon(Icons.person_outline_rounded, color: TalkColors.textSecondary),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(app.isLoggedIn ? app.nickname! : '비회원으로 이용 중', style: t.titleSmall),
-                    const SizedBox(height: 2),
-                    Text(
-                      app.isLoggedIn ? '${app.email} · ${app.provider} 로그인' : '로그인하면 기록 저장과 성장 분석을 이용할 수 있어요.',
-                      style: t.bodySmall,
-                    ),
-                  ]),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(app.isLoggedIn ? app.nickname! : '비회원으로 이용 중', style: t.titleSmall),
+                      const SizedBox(height: 2),
+                      Text(
+                        app.isLoggedIn ? '${app.email} · ${app.provider} 로그인' : '로그인하면 기록 저장과 성장 분석을 이용할 수 있어요.',
+                        style: t.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 12),
                 app.isLoggedIn
@@ -93,7 +98,8 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 _SwitchRow(
                   title: '음성 원본 저장 동의',
-                  subtitle: '동의 시 연습 중 녹음된 음성을 기록과 함께 보관합니다. '
+                  subtitle:
+                      '동의 시 연습 중 녹음된 음성을 기록과 함께 보관합니다. '
                       '동의하지 않으면 음성은 텍스트 변환 후 저장되지 않습니다.',
                   value: app.voiceStorageConsent,
                   onChanged: (v) => app.voiceStorageConsent = v,
@@ -137,18 +143,25 @@ class _OptionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(TalkRadius.button),
             border: Border.all(color: selected ? TalkColors.primary : Colors.transparent, width: 1.5),
           ),
-          child: Row(children: [
-            Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? TalkColors.primary : TalkColors.textSecondary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-              ]),
-            ),
-          ]),
+          child: Row(
+            children: [
+              Icon(
+                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                color: selected ? TalkColors.primary : TalkColors.textSecondary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -167,11 +180,14 @@ class _SwitchRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
         ),
         const SizedBox(width: 12),
         Switch(value: value, onChanged: onChanged),

@@ -36,19 +36,24 @@ class HomeScreen extends StatelessWidget {
               itemBuilder: (_) => [
                 PopupMenuItem(
                   enabled: false,
-                  child: Text('${app.nickname}님', style: const TextStyle(color: TalkColors.text, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    '${app.nickname}님',
+                    style: const TextStyle(color: TalkColors.text, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 const PopupMenuItem(value: 'settings', child: Text('설정')),
                 const PopupMenuItem(value: 'logout', child: Text('로그아웃')),
               ],
-              child: Row(children: [
-                _Avatar(name: app.nickname!),
-                if (wide) ...[
-                  const SizedBox(width: 8),
-                  Text(app.nickname!, style: t.titleSmall),
-                  const Icon(Icons.expand_more, color: TalkColors.textSecondary),
+              child: Row(
+                children: [
+                  _Avatar(name: app.nickname!),
+                  if (wide) ...[
+                    const SizedBox(width: 8),
+                    Text(app.nickname!, style: t.titleSmall),
+                    const Icon(Icons.expand_more, color: TalkColors.textSecondary),
+                  ],
                 ],
-              ]),
+              ),
             )
           else
             FilledButton(
@@ -56,8 +61,7 @@ class HomeScreen extends StatelessWidget {
               style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10)),
               child: const Text('로그인'),
             ),
-          if (!wide)
-            IconButton(tooltip: '설정', onPressed: () => app.tab = 3, icon: const Icon(Icons.settings_outlined)),
+          if (!wide) IconButton(tooltip: '설정', onPressed: () => app.tab = 3, icon: const Icon(Icons.settings_outlined)),
           const SizedBox(width: 16),
         ],
       ),
@@ -70,30 +74,26 @@ class HomeScreen extends StatelessWidget {
           Text('연습할 상황을 선택하면 AI가 역할을 맡아 대화를 시작해요.', style: t.bodySmall),
           const SizedBox(height: 16),
           if (wide)
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < cards.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 16),
-                    Expanded(child: cards[i]),
-                  ],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < cards.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 16),
+                  Expanded(child: cards[i]),
                 ],
-              ),
+              ],
             )
           else
             for (final c in cards) Padding(padding: const EdgeInsets.only(bottom: 12), child: c),
           const SizedBox(height: 28),
           if (wide)
-            const IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 3, child: _RecentActivity()),
-                  SizedBox(width: 16),
-                  Expanded(flex: 2, child: _StatsAndGrowth()),
-                ],
-              ),
+            const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: _RecentActivity()),
+                SizedBox(width: 16),
+                Expanded(flex: 2, child: _StatsAndGrowth()),
+              ],
             )
           else ...[
             const _RecentActivity(),
@@ -118,8 +118,10 @@ class _Avatar extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: const BoxDecoration(gradient: TalkColors.gradient, shape: BoxShape.circle),
-      child: Text(name.characters.first.toUpperCase(),
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * 0.42)),
+      child: Text(
+        name.characters.first.toUpperCase(),
+        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * 0.42),
+      ),
     );
   }
 }
@@ -150,12 +152,17 @@ class _HeroBanner extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.auto_awesome, color: Colors.white, size: 14),
-                    SizedBox(width: 4),
-                    Text('AI 커뮤니케이션 코치',
-                        style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
-                  ]),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.auto_awesome, color: Colors.white, size: 14),
+                      SizedBox(width: 4),
+                      Text(
+                        'AI 커뮤니케이션 코치',
+                        style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -206,21 +213,28 @@ class _PracticeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            IconTile(icon: type.icon, size: 48),
-            const Spacer(),
-            Pill(label: 'AI ${type.aiRole}', color: TalkColors.accent, icon: Icons.auto_awesome),
-          ]),
+          Row(
+            children: [
+              IconTile(icon: type.icon, size: 48),
+              const Spacer(),
+              Pill(label: 'AI ${type.aiRole}', color: TalkColors.accent, icon: Icons.auto_awesome),
+            ],
+          ),
           const SizedBox(height: 18),
           Text('${type.label} 연습', style: t.titleLarge),
           const SizedBox(height: 6),
           Text(type.description, style: t.bodySmall?.copyWith(fontSize: 13.5)),
           const SizedBox(height: 18),
-          const Row(children: [
-            Text('시작하기', style: TextStyle(color: TalkColors.primary, fontWeight: FontWeight.w700)),
-            SizedBox(width: 4),
-            Icon(Icons.arrow_forward_rounded, size: 18, color: TalkColors.primary),
-          ]),
+          const Row(
+            children: [
+              Text(
+                '시작하기',
+                style: TextStyle(color: TalkColors.primary, fontWeight: FontWeight.w700),
+              ),
+              SizedBox(width: 4),
+              Icon(Icons.arrow_forward_rounded, size: 18, color: TalkColors.primary),
+            ],
+          ),
         ],
       ),
     );
@@ -248,15 +262,12 @@ class _RecentActivity extends StatelessWidget {
               ),
             )
           : recent.isEmpty
-              ? const _Hint(message: '아직 연습 기록이 없어요. 위에서 연습을 시작해 보세요.')
-              : Column(
-                  children: [
-                    for (var i = 0; i < recent.length; i++) ...[
-                      if (i > 0) const Divider(),
-                      _RecordRow(record: recent[i]),
-                    ],
-                  ],
-                ),
+          ? const _Hint(message: '아직 연습 기록이 없어요. 위에서 연습을 시작해 보세요.')
+          : Column(
+              children: [
+                for (var i = 0; i < recent.length; i++) ...[if (i > 0) const Divider(), _RecordRow(record: recent[i])],
+              ],
+            ),
     );
   }
 }
@@ -273,18 +284,26 @@ class _RecordRow extends StatelessWidget {
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ResultScreen(record: r))),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(children: [
-          IconTile(icon: r.config.type.icon, size: 40),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r.config.topicLabel, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 2),
-              Text('${r.config.type.label} · ${formatDate(r.startedAt)}', style: Theme.of(context).textTheme.bodySmall),
-            ]),
-          ),
-          ScoreBadge(score: r.overall),
-        ]),
+        child: Row(
+          children: [
+            IconTile(icon: r.config.type.icon, size: 40),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(r.config.topicLabel, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${r.config.type.label} · ${formatDate(r.startedAt)}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            ScoreBadge(score: r.overall),
+          ],
+        ),
       ),
     );
   }
@@ -301,10 +320,12 @@ class _Hint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: TalkColors.background, borderRadius: BorderRadius.circular(TalkRadius.button)),
-      child: Row(children: [
-        Expanded(child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13.5))),
-        if (action != null) ...[const SizedBox(width: 12), action!],
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13.5))),
+          if (action != null) ...[const SizedBox(width: 12), action!],
+        ],
+      ),
     );
   }
 }
@@ -324,23 +345,27 @@ class _StatsAndGrowth extends StatelessWidget {
     final best = records.isEmpty ? null : records.map((r) => r.overall!).reduce((a, b) => a > b ? a : b);
 
     Widget stat(String label, String value) => Expanded(
-          child: Column(children: [
-            Text(value, style: t.headlineSmall),
-            const SizedBox(height: 2),
-            Text(label, style: t.labelMedium),
-          ]),
-        );
+      child: Column(
+        children: [
+          Text(value, style: t.headlineSmall),
+          const SizedBox(height: 2),
+          Text(label, style: t.labelMedium),
+        ],
+      ),
+    );
 
     return SectionCard(
       title: '나의 연습 현황',
       icon: Icons.bar_chart_rounded,
       child: Column(
         children: [
-          Row(children: [
-            stat('총 연습', '${records.length}회'),
-            stat('평균 점수', avg?.toString() ?? '-'),
-            stat('최고 점수', best?.toString() ?? '-'),
-          ]),
+          Row(
+            children: [
+              stat('총 연습', '${records.length}회'),
+              stat('평균 점수', avg?.toString() ?? '-'),
+              stat('최고 점수', best?.toString() ?? '-'),
+            ],
+          ),
           const SizedBox(height: 18),
           Material(
             color: TalkColors.accentSoft,
@@ -350,15 +375,19 @@ class _StatsAndGrowth extends StatelessWidget {
               onTap: () => app.tab = 2,
               child: const Padding(
                 padding: EdgeInsets.all(14),
-                child: Row(children: [
-                  Icon(Icons.insights_rounded, color: TalkColors.accent),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text('AI 성장 분석 보기',
-                        style: TextStyle(color: TalkColors.accent, fontWeight: FontWeight.w700)),
-                  ),
-                  Icon(Icons.arrow_forward_rounded, color: TalkColors.accent, size: 18),
-                ]),
+                child: Row(
+                  children: [
+                    Icon(Icons.insights_rounded, color: TalkColors.accent),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'AI 성장 분석 보기',
+                        style: TextStyle(color: TalkColors.accent, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_rounded, color: TalkColors.accent, size: 18),
+                  ],
+                ),
               ),
             ),
           ),

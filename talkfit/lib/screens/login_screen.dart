@@ -49,9 +49,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _label(String s) => Padding(
-        padding: const EdgeInsets.only(bottom: 6, top: 14),
-        child: Text(s, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-      );
+    padding: const EdgeInsets.only(bottom: 6, top: 14),
+    child: Text(s, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -89,8 +89,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 24),
                         _SocialButton(
                           label: 'Google로 계속하기',
-                          leading: const Text('G',
-                              style: TextStyle(color: TalkColors.primary, fontWeight: FontWeight.w900, fontSize: 18)),
+                          leading: const Text(
+                            'G',
+                            style: TextStyle(color: TalkColors.primary, fontWeight: FontWeight.w900, fontSize: 18),
+                          ),
                           bg: Colors.white,
                           onPressed: () => _login('Google'),
                         ),
@@ -103,15 +105,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 20),
-                          child: Row(children: [
-                            Expanded(child: Divider()),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 12),
-                              child: Text('또는 이메일',
-                                  style: TextStyle(color: TalkColors.textSecondary, fontSize: 12)),
-                            ),
-                            Expanded(child: Divider()),
-                          ]),
+                          child: Row(
+                            children: [
+                              Expanded(child: Divider()),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12),
+                                child: Text('또는 이메일', style: TextStyle(color: TalkColors.textSecondary, fontSize: 12)),
+                              ),
+                              Expanded(child: Divider()),
+                            ],
+                          ),
                         ),
                         Form(
                           key: _formKey,
@@ -126,10 +129,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   hintText: 'name@example.com',
                                   prefixIcon: Icon(Icons.mail_outline_rounded),
                                 ),
-                                validator: (v) =>
-                                    v != null && RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
-                                        ? null
-                                        : '올바른 이메일을 입력해 주세요.',
+                                validator: (v) => v != null && RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
+                                    ? null
+                                    : '올바른 이메일을 입력해 주세요.',
                               ),
                               _label('비밀번호'),
                               TextFormField(
@@ -158,8 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   controlAffinity: ListTileControlAffinity.leading,
                                   value: _agree,
                                   onChanged: (v) => setState(() => _agree = v ?? false),
-                                  title: const Text('(필수) 서비스 이용약관 및 개인정보 처리방침 동의',
-                                      style: TextStyle(fontSize: 13.5)),
+                                  title: const Text('(필수) 서비스 이용약관 및 개인정보 처리방침 동의', style: TextStyle(fontSize: 13.5)),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.all(12),
@@ -167,14 +168,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                     color: TalkColors.primarySoft,
                                     borderRadius: BorderRadius.circular(TalkRadius.button),
                                   ),
-                                  child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Icon(Icons.info_outline_rounded, size: 18, color: TalkColors.primary),
-                                    SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text('이미 Google·카카오로 가입한 이메일이라면 해당 방식으로 로그인해 주세요.',
-                                          style: TextStyle(fontSize: 12.5, color: TalkColors.text, height: 1.45)),
-                                    ),
-                                  ]),
+                                  child: const Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(Icons.info_outline_rounded, size: 18, color: TalkColors.primary),
+                                      SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          '이미 Google·카카오로 가입한 이메일이라면 해당 방식으로 로그인해 주세요.',
+                                          style: TextStyle(fontSize: 12.5, color: TalkColors.text, height: 1.45),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ],
@@ -188,7 +194,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               ? const SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                )
                               : Text(_signUp ? '가입하기' : '로그인'),
                         ),
                         const SizedBox(height: 6),
@@ -235,11 +242,13 @@ class _SocialButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(52),
         side: BorderSide(color: bg == Colors.white ? TalkColors.border : bg),
       ),
-      child: Row(children: [
-        SizedBox(width: 24, child: Center(child: leading)),
-        Expanded(child: Text(label, textAlign: TextAlign.center)),
-        const SizedBox(width: 24),
-      ]),
+      child: Row(
+        children: [
+          SizedBox(width: 24, child: Center(child: leading)),
+          Expanded(child: Text(label, textAlign: TextAlign.center)),
+          const SizedBox(width: 24),
+        ],
+      ),
     );
   }
 }

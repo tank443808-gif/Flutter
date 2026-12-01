@@ -49,10 +49,8 @@ class MockAi {
   static const _sampleAnswers = {
     PracticeType.interview:
         '저는 문제를 끝까지 파고드는 성격입니다. 지난 프로젝트에서 서버 응답 속도가 느린 문제를 발견했고, 원인을 분석해 캐시를 도입한 결과 응답 시간을 40퍼센트 줄였습니다.',
-    PracticeType.presentation:
-        '핵심은 작은 습관이 큰 변화를 만든다는 것입니다. 실제로 하루 10분 복습을 한 그룹은 한 달 뒤 기억률이 두 배 높았습니다.',
-    PracticeType.conversation:
-        '오늘은 오랜만에 친구를 만나서 카페에 다녀왔어요. 날씨가 좋아서 산책도 조금 했는데 기분이 정말 좋았어요.',
+    PracticeType.presentation: '핵심은 작은 습관이 큰 변화를 만든다는 것입니다. 실제로 하루 10분 복습을 한 그룹은 한 달 뒤 기억률이 두 배 높았습니다.',
+    PracticeType.conversation: '오늘은 오랜만에 친구를 만나서 카페에 다녀왔어요. 날씨가 좋아서 산책도 조금 했는데 기분이 정말 좋았어요.',
   };
 
   /// 음성 인식 시뮬레이션에 사용할 예시 답변
@@ -109,9 +107,7 @@ class MockAi {
         answer: a,
         score: s,
         strength: short ? '질문에 바로 답하려는 태도가 좋습니다.' : '경험을 바탕으로 답변을 구성했습니다.',
-        problem: short
-            ? '답변이 짧아 근거와 사례가 부족합니다.'
-            : '결론이 마지막에 나와 핵심이 늦게 전달됩니다.',
+        problem: short ? '답변이 짧아 근거와 사례가 부족합니다.' : '결론이 마지막에 나와 핵심이 늦게 전달됩니다.',
         improvedAnswer: _improved(config.type),
         reason: short
             ? '결론 → 근거(사례, 수치) → 마무리 순서로 확장하면 구체성과 논리성이 올라갑니다.'
@@ -126,8 +122,8 @@ class MockAi {
         scores[m] = null;
       }
     } else {
-      final avg = feedbacks.where((f) => f.score != null).map((f) => f.score!).reduce((a, b) => a + b) /
-          answered.length;
+      final avg =
+          feedbacks.where((f) => f.score != null).map((f) => f.score!).reduce((a, b) => a + b) / answered.length;
       for (final m in Metric.values) {
         scores[m] = (avg + rnd.nextInt(17) - 8).round().clamp(0, 100);
       }
@@ -140,8 +136,7 @@ class MockAi {
     final valid = scores.values.whereType<int>().toList();
     final overall = valid.isEmpty ? null : (valid.reduce((a, b) => a + b) / valid.length).round();
 
-    final sorted = scores.entries.where((e) => e.value != null).toList()
-      ..sort((a, b) => b.value!.compareTo(a.value!));
+    final sorted = scores.entries.where((e) => e.value != null).toList()..sort((a, b) => b.value!.compareTo(a.value!));
 
     return PracticeRecord(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -154,36 +149,32 @@ class MockAi {
       summary: overall == null
           ? '평가할 수 있는 답변이 없어 점수를 산출하지 못했습니다.'
           : overall >= 80
-              ? '전반적으로 안정적이고 설득력 있는 답변이었습니다.'
-              : overall >= 60
-                  ? '핵심은 전달되었지만 근거와 구조를 보완하면 더 좋아집니다.'
-                  : '답변의 구체성과 구조를 집중적으로 연습해 보세요.',
+          ? '전반적으로 안정적이고 설득력 있는 답변이었습니다.'
+          : overall >= 60
+          ? '핵심은 전달되었지만 근거와 구조를 보완하면 더 좋아집니다.'
+          : '답변의 구체성과 구조를 집중적으로 연습해 보세요.',
       strengths: sorted.isEmpty ? [] : sorted.take(2).map((e) => '${e.key.label}이(가) 돋보였습니다').toList(),
       weaknesses: sorted.isEmpty ? [] : sorted.reversed.take(2).map((e) => '${e.key.label} 보완 필요').toList(),
-      firstToImprove: sorted.isEmpty
-          ? '먼저 질문에 짧게라도 답변해 보세요.'
-          : '${sorted.last.key.label}: ${_tip(sorted.last.key)}',
+      firstToImprove: sorted.isEmpty ? '먼저 질문에 짧게라도 답변해 보세요.' : '${sorted.last.key.label}: ${_tip(sorted.last.key)}',
       feedbacks: feedbacks,
     );
   }
 
   static String _tip(Metric m) => switch (m) {
-        Metric.clarity => '첫 문장에 결론을 말하세요.',
-        Metric.specificity => '수치나 실제 경험을 한 가지 이상 넣어 보세요.',
-        Metric.logic => '결론 → 근거 → 예시 → 정리 순서로 말해 보세요.',
-        Metric.delivery => '문장을 짧게 끊고 핵심 단어를 강조하세요.',
-        Metric.creativity => '나만의 관점이나 다른 해결 방법을 덧붙여 보세요.',
-        Metric.relevance => '질문의 의도를 한 번 더 확인하고 답하세요.',
-      };
+    Metric.clarity => '첫 문장에 결론을 말하세요.',
+    Metric.specificity => '수치나 실제 경험을 한 가지 이상 넣어 보세요.',
+    Metric.logic => '결론 → 근거 → 예시 → 정리 순서로 말해 보세요.',
+    Metric.delivery => '문장을 짧게 끊고 핵심 단어를 강조하세요.',
+    Metric.creativity => '나만의 관점이나 다른 해결 방법을 덧붙여 보세요.',
+    Metric.relevance => '질문의 의도를 한 번 더 확인하고 답하세요.',
+  };
 
   static String _improved(PracticeType type) => switch (type) {
-        PracticeType.interview =>
-          '저의 강점은 문제 해결력입니다. 이전 프로젝트에서 응답 지연 문제를 발견해 원인을 분석했고, 캐시를 도입해 응답 시간을 40% 단축했습니다. 이 경험을 살려 입사 후에도 서비스 품질 개선에 기여하겠습니다.',
-        PracticeType.presentation =>
-          '오늘 말씀드릴 핵심은 "작은 습관이 큰 변화를 만든다"입니다. 실제로 하루 10분 복습한 그룹은 한 달 뒤 기억률이 두 배 높았습니다. 여러분도 오늘부터 10분 복습을 시작해 보시길 제안합니다.',
-        PracticeType.conversation =>
-          '오늘은 오랜만에 친구를 만나 카페에 다녀왔어요. 날씨가 좋아서 산책도 했는데 덕분에 기분이 많이 좋아졌어요. 혹시 요즘 자주 가시는 곳 있으세요?',
-      };
+    PracticeType.interview => '저의 강점은 문제 해결력입니다. 이전 프로젝트에서 응답 지연 문제를 발견해 원인을 분석했고, 캐시를 도입해 응답 시간을 40% 단축했습니다. 이 경험을 살려 입사 후에도 서비스 품질 개선에 기여하겠습니다.',
+    PracticeType.presentation =>
+      '오늘 말씀드릴 핵심은 "작은 습관이 큰 변화를 만든다"입니다. 실제로 하루 10분 복습한 그룹은 한 달 뒤 기억률이 두 배 높았습니다. 여러분도 오늘부터 10분 복습을 시작해 보시길 제안합니다.',
+    PracticeType.conversation => '오늘은 오랜만에 친구를 만나 카페에 다녀왔어요. 날씨가 좋아서 산책도 했는데 덕분에 기분이 많이 좋아졌어요. 혹시 요즘 자주 가시는 곳 있으세요?',
+  };
 
   /// 로그인 시 기록/성장 분석 화면 확인용 데모 데이터
   static List<PracticeRecord> demoRecords() {

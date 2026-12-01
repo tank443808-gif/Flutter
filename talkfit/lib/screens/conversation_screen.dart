@@ -43,8 +43,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _lastMsgCount = _c.messages.length;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) {
-          _scroll.animateTo(_scroll.position.maxScrollExtent,
-              duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+          _scroll.animateTo(
+            _scroll.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+          );
         }
       });
     }
@@ -110,22 +113,24 @@ class _ConversationScreenState extends State<ConversationScreen> {
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Row(children: [
-                IconTile(icon: _c.config.type.icon, size: 34),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${_c.config.type.label} 연습', style: const TextStyle(fontSize: 16)),
-                      Text(
-                        '질문 ${_c.questionNo.clamp(1, _c.total)} / ${_c.total} · $mm:$ss',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
+              title: Row(
+                children: [
+                  IconTile(icon: _c.config.type.icon, size: 34),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${_c.config.type.label} 연습', style: const TextStyle(fontSize: 16)),
+                        Text(
+                          '질문 ${_c.questionNo.clamp(1, _c.total)} / ${_c.total} · $mm:$ss',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
@@ -157,7 +162,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       child: Column(
                         children: [
                           _AvatarHeader(controller: _c),
-                          Expanded(child: _MessageList(controller: _c, scroll: _scroll)),
+                          Expanded(
+                            child: _MessageList(controller: _c, scroll: _scroll),
+                          ),
                           _InputArea(controller: _c),
                         ],
                       ),
@@ -186,8 +193,8 @@ class _AvatarHeader extends StatelessWidget {
     final statusColor = listening
         ? TalkColors.primary
         : phase == ChatPhase.waiting
-            ? TalkColors.success
-            : TalkColors.accent;
+        ? TalkColors.success
+        : TalkColors.accent;
     final statusIcon = switch (phase) {
       ChatPhase.aiSpeaking => Icons.volume_up_rounded,
       ChatPhase.listening => Icons.graphic_eq_rounded,
@@ -226,15 +233,24 @@ class _AvatarHeader extends StatelessWidget {
               color: statusColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (phase == ChatPhase.aiThinking)
-                const SizedBox(
-                    width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: TalkColors.accent))
-              else
-                Icon(statusIcon, size: 15, color: statusColor),
-              const SizedBox(width: 6),
-              Text(phase.label, style: TextStyle(color: statusColor, fontSize: 12.5, fontWeight: FontWeight.w600)),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (phase == ChatPhase.aiThinking)
+                  const SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: TalkColors.accent),
+                  )
+                else
+                  Icon(statusIcon, size: 15, color: statusColor),
+                const SizedBox(width: 6),
+                Text(
+                  phase.label,
+                  style: TextStyle(color: statusColor, fontSize: 12.5, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -356,7 +372,10 @@ class _InputArea extends StatelessWidget {
                     segments: const [
                       ButtonSegment(value: InputMode.voice, icon: Icon(Icons.mic_rounded, size: 16), label: Text('음성')),
                       ButtonSegment(
-                          value: InputMode.text, icon: Icon(Icons.keyboard_rounded, size: 16), label: Text('텍스트')),
+                        value: InputMode.text,
+                        icon: Icon(Icons.keyboard_rounded, size: 16),
+                        label: Text('텍스트'),
+                      ),
                     ],
                     selected: {c.inputMode},
                     onSelectionChanged: (s) => c.switchInputMode(s.first),
@@ -375,8 +394,8 @@ class _InputArea extends StatelessWidget {
                   hintText: !c.canAnswer
                       ? 'AI의 질문이 끝나면 답변할 수 있어요'
                       : voice
-                          ? (listening ? '인식 중…' : '마이크를 눌러 말하거나 직접 입력하세요. 인식된 내용은 수정할 수 있어요.')
-                          : '답변을 입력하세요',
+                      ? (listening ? '인식 중…' : '마이크를 눌러 말하거나 직접 입력하세요. 인식된 내용은 수정할 수 있어요.')
+                      : '답변을 입력하세요',
                   fillColor: listening ? TalkColors.primarySoft : TalkColors.background,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(TalkRadius.button),
@@ -405,19 +424,23 @@ class _InputArea extends StatelessWidget {
                       ),
                     ),
                     _MicButton(listening: listening, onTap: c.canAnswer ? c.toggleMic : null),
-                    Expanded(child: Align(alignment: Alignment.centerRight, child: submit)),
+                    Expanded(
+                      child: Align(alignment: Alignment.centerRight, child: submit),
+                    ),
                   ],
                 )
               else
-                Row(children: [
-                  TextButton(
-                    onPressed: c.canAnswer ? c.skip : null,
-                    style: TextButton.styleFrom(foregroundColor: TalkColors.textSecondary),
-                    child: const Text('건너뛰기'),
-                  ),
-                  const Spacer(),
-                  submit,
-                ]),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: c.canAnswer ? c.skip : null,
+                      style: TextButton.styleFrom(foregroundColor: TalkColors.textSecondary),
+                      child: const Text('건너뛰기'),
+                    ),
+                    const Spacer(),
+                    submit,
+                  ],
+                ),
             ],
           ),
         ),
@@ -443,41 +466,44 @@ class _MicButton extends StatelessWidget {
         customBorder: const CircleBorder(),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: !enabled ? TalkColors.border : (listening ? TalkColors.accent : TalkColors.primary),
-                boxShadow: enabled
-                    ? [
-                        BoxShadow(
-                          color: (listening ? TalkColors.accent : TalkColors.primary).withValues(alpha: 0.3),
-                          blurRadius: listening ? 24 : 14,
-                          spreadRadius: listening ? 6 : 0,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: !enabled ? TalkColors.border : (listening ? TalkColors.accent : TalkColors.primary),
+                  boxShadow: enabled
+                      ? [
+                          BoxShadow(
+                            color: (listening ? TalkColors.accent : TalkColors.primary).withValues(alpha: 0.3),
+                            blurRadius: listening ? 24 : 14,
+                            spreadRadius: listening ? 6 : 0,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Icon(
+                  listening ? Icons.stop_rounded : Icons.mic_rounded,
+                  size: 34,
+                  color: enabled ? Colors.white : TalkColors.textSecondary,
+                ),
               ),
-              child: Icon(
-                listening ? Icons.stop_rounded : Icons.mic_rounded,
-                size: 34,
-                color: enabled ? Colors.white : TalkColors.textSecondary,
+              const SizedBox(height: 6),
+              Text(
+                listening ? '인식 종료' : '말하기',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: listening ? TalkColors.accent : (enabled ? TalkColors.text : TalkColors.textSecondary),
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              listening ? '인식 종료' : '말하기',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: listening ? TalkColors.accent : (enabled ? TalkColors.text : TalkColors.textSecondary),
-              ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -509,10 +535,7 @@ class _AnalyzingView extends StatelessWidget {
               const SizedBox(height: 6),
               Text('6개 항목 점수와 개선 답변을 만들고 있어요.', style: t.bodySmall),
               const SizedBox(height: 20),
-              const SizedBox(
-                width: 200,
-                child: LinearProgressIndicator(color: TalkColors.accent, minHeight: 4),
-              ),
+              const SizedBox(width: 200, child: LinearProgressIndicator(color: TalkColors.accent, minHeight: 4)),
             ],
           ),
         ),

@@ -28,9 +28,7 @@ class TalkColors {
   );
 
   /// 매우 약한 카드 그림자
-  static const shadow = [
-    BoxShadow(color: Color(0x0A202B40), blurRadius: 16, offset: Offset(0, 4)),
-  ];
+  static const shadow = [BoxShadow(color: Color(0x0A202B40), blurRadius: 16, offset: Offset(0, 4))];
 }
 
 /// 디자인 토큰
@@ -41,10 +39,7 @@ class TalkRadius {
 }
 
 ThemeData buildTalkTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: TalkColors.primary,
-    brightness: Brightness.light,
-  ).copyWith(
+  final scheme = ColorScheme.fromSeed(seedColor: TalkColors.primary, brightness: Brightness.light).copyWith(
     primary: TalkColors.primary,
     onPrimary: Colors.white,
     primaryContainer: TalkColors.primarySoft,
@@ -71,7 +66,9 @@ ThemeData buildTalkTheme() {
   const buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
 
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-  final text = base.textTheme.apply(bodyColor: TalkColors.text, displayColor: TalkColors.text).copyWith(
+  final text = base.textTheme
+      .apply(bodyColor: TalkColors.text, displayColor: TalkColors.text)
+      .copyWith(
         headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: TalkColors.text),
         headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: TalkColors.text),
         titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: TalkColors.text),
@@ -131,9 +128,7 @@ ThemeData buildTalkTheme() {
         foregroundColor: TalkColors.primary,
       ),
     ),
-    iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(foregroundColor: TalkColors.textSecondary),
-    ),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: TalkColors.textSecondary)),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: TalkColors.card,
@@ -171,11 +166,14 @@ ThemeData buildTalkTheme() {
         shape: WidgetStatePropertyAll(buttonShape),
         side: const WidgetStatePropertyAll(BorderSide(color: TalkColors.border)),
         backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? TalkColors.primarySoft : TalkColors.card),
+          (s) => s.contains(WidgetState.selected) ? TalkColors.primarySoft : TalkColors.card,
+        ),
         foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.text),
+          (s) => s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.text,
+        ),
         iconColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.textSecondary),
+          (s) => s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.textSecondary,
+        ),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -183,14 +181,16 @@ ThemeData buildTalkTheme() {
       surfaceTintColor: Colors.transparent,
       indicatorColor: TalkColors.primarySoft,
       height: 68,
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
-            fontSize: 12,
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-            color: s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.textSecondary,
-          )),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-            color: s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.textSecondary,
-          )),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
+          fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.textSecondary,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.textSecondary),
+      ),
     ),
     dividerTheme: const DividerThemeData(color: TalkColors.border, space: 1, thickness: 1),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
@@ -199,7 +199,8 @@ ThemeData buildTalkTheme() {
     ),
     switchTheme: SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.border),
+        (s) => s.contains(WidgetState.selected) ? TalkColors.primary : TalkColors.border,
+      ),
       thumbColor: const WidgetStatePropertyAll(Colors.white),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),

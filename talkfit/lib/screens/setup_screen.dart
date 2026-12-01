@@ -40,7 +40,10 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 960;
 
-    final quick = _QuickStartCard(type: widget.type, onStart: () => _start(PracticeConfig(type: widget.type)));
+    final quick = _QuickStartCard(
+      type: widget.type,
+      onStart: () => _start(PracticeConfig(type: widget.type)),
+    );
     final detail = _detailCard(context);
 
     return Scaffold(
@@ -121,7 +124,9 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           _label('질문 수'),
           SegmentedButton<int>(
-            segments: [for (final n in [3, 5, 10]) ButtonSegment(value: n, label: Text('$n개'))],
+            segments: [
+              for (final n in [3, 5, 10]) ButtonSegment(value: n, label: Text('$n개')),
+            ],
             selected: {_config.questionCount},
             onSelectionChanged: (s) => setState(() => _config = _config.copyWith(questionCount: s.first)),
           ),
@@ -149,9 +154,9 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   Widget _label(String s) => Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 8),
-        child: Text(s, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-      );
+    padding: const EdgeInsets.only(top: 20, bottom: 8),
+    child: Text(s, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+  );
 }
 
 class _QuickStartCard extends StatelessWidget {
@@ -164,26 +169,30 @@ class _QuickStartCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
 
     Widget item(IconData icon, String label, String value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Row(children: [
-            Icon(icon, size: 18, color: TalkColors.textSecondary),
-            const SizedBox(width: 10),
-            Text(label, style: t.bodySmall?.copyWith(fontSize: 13.5)),
-            const Spacer(),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
-          ]),
-        );
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: TalkColors.textSecondary),
+          const SizedBox(width: 10),
+          Text(label, style: t.bodySmall?.copyWith(fontSize: 13.5)),
+          const Spacer(),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
 
     return BrandCard(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            IconTile(icon: Icons.bolt_rounded, size: 44),
-            const Spacer(),
-            const Pill(label: '추천', icon: Icons.thumb_up_alt_rounded),
-          ]),
+          Row(
+            children: [
+              IconTile(icon: Icons.bolt_rounded, size: 44),
+              const Spacer(),
+              const Pill(label: '추천', icon: Icons.thumb_up_alt_rounded),
+            ],
+          ),
           const SizedBox(height: 16),
           Text('빠른 연습', style: t.titleLarge),
           const SizedBox(height: 4),
@@ -195,13 +204,15 @@ class _QuickStartCard extends StatelessWidget {
               color: TalkColors.background,
               borderRadius: BorderRadius.circular(TalkRadius.button),
             ),
-            child: Column(children: [
-              item(type.icon, '연습 분야', type.label),
-              item(Icons.speed_rounded, '난이도', Difficulty.normal.label),
-              item(Icons.format_list_numbered_rounded, '질문 수', '5개'),
-              item(Icons.mic_none_rounded, '대화 방식', '음성 + 텍스트'),
-              item(Icons.auto_awesome, 'AI 역할', type.aiRole),
-            ]),
+            child: Column(
+              children: [
+                item(type.icon, '연습 분야', type.label),
+                item(Icons.speed_rounded, '난이도', Difficulty.normal.label),
+                item(Icons.format_list_numbered_rounded, '질문 수', '5개'),
+                item(Icons.mic_none_rounded, '대화 방식', '음성 + 텍스트'),
+                item(Icons.auto_awesome, 'AI 역할', type.aiRole),
+              ],
+            ),
           ),
           const SizedBox(height: 20),
           FilledButton.icon(

@@ -43,7 +43,9 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: body,
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: TalkColors.border))),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: TalkColors.border)),
+        ),
         child: NavigationBar(
           selectedIndex: app.tab,
           onDestinationSelected: (i) => app.tab = i,
@@ -87,26 +89,30 @@ class _SideMenu extends StatelessWidget {
               ),
             const Spacer(),
             if (MediaQuery.sizeOf(context).height >= 600)
-            Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: TalkColors.gradient,
-                borderRadius: BorderRadius.circular(TalkRadius.card),
+              Container(
+                margin: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: TalkColors.gradient,
+                  borderRadius: BorderRadius.circular(TalkRadius.card),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+                    SizedBox(height: 8),
+                    Text(
+                      TalkLogo.slogan,
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, height: 1.4),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '매일 10분, AI 코치와 함께 연습해 보세요.',
+                      style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 12, height: 1.4),
+                    ),
+                  ],
+                ),
               ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.auto_awesome, color: Colors.white, size: 20),
-                  SizedBox(height: 8),
-                  Text(TalkLogo.slogan,
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, height: 1.4)),
-                  SizedBox(height: 4),
-                  Text('매일 10분, AI 코치와 함께 연습해 보세요.',
-                      style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 12, height: 1.4)),
-                ],
-              ),
-            ),
           ],
         ),
       ),
@@ -134,16 +140,20 @@ class _MenuItem extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(width: 12),
-              Text(label,
+            child: Row(
+              children: [
+                Icon(icon, color: color, size: 22),
+                const SizedBox(width: 12),
+                Text(
+                  label,
                   style: TextStyle(
                     color: selected ? TalkColors.primary : TalkColors.text,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     fontSize: 15,
-                  )),
-            ]),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -40,12 +40,13 @@ class ResultScreen extends StatelessWidget {
           _Summary(record: r),
           const SizedBox(height: 16),
           if (wide)
-            IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Expanded(child: _StrengthCard(record: r)),
                 const SizedBox(width: 16),
                 Expanded(child: _WeaknessCard(record: r)),
-              ]),
+              ],
             )
           else ...[
             _StrengthCard(record: r),
@@ -58,9 +59,11 @@ class ResultScreen extends StatelessWidget {
           Text('질문별 분석', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
           for (var i = 0; i < r.feedbacks.length; i++)
-            Padding(padding: const EdgeInsets.only(bottom: 12), child: _FeedbackCard(index: i, fb: r.feedbacks[i])),
-          if (r.feedbacks.isEmpty)
-            const BrandCard(child: Text('답변한 질문이 없습니다.')),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _FeedbackCard(index: i, fb: r.feedbacks[i]),
+            ),
+          if (r.feedbacks.isEmpty) const BrandCard(child: Text('답변한 질문이 없습니다.')),
           const SizedBox(height: 16),
 
           // ── 하단 액션 ──
@@ -68,11 +71,13 @@ class ResultScreen extends StatelessWidget {
             BrandCard(
               color: TalkColors.successSoft,
               padding: const EdgeInsets.all(16),
-              child: const Row(children: [
-                Icon(Icons.check_circle_rounded, color: TalkColors.success),
-                SizedBox(width: 10),
-                Text('연습 기록에 저장되었습니다', style: TextStyle(fontWeight: FontWeight.w600)),
-              ]),
+              child: const Row(
+                children: [
+                  Icon(Icons.check_circle_rounded, color: TalkColors.success),
+                  SizedBox(width: 10),
+                  Text('연습 기록에 저장되었습니다', style: TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
             )
           else if (!app.isLoggedIn)
             BrandCard(
@@ -81,18 +86,26 @@ class ResultScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.info_outline_rounded, color: TalkColors.primary),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('비회원 결과는 저장되지 않아요', style: TextStyle(fontWeight: FontWeight.w700)),
-                        SizedBox(height: 2),
-                        Text('로그인하면 이 결과를 저장하고 성장 분석에 반영할 수 있어요.',
-                            style: TextStyle(color: TalkColors.textSecondary, fontSize: 13)),
-                      ]),
-                    ),
-                  ]),
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline_rounded, color: TalkColors.primary),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('비회원 결과는 저장되지 않아요', style: TextStyle(fontWeight: FontWeight.w700)),
+                            SizedBox(height: 2),
+                            Text(
+                              '로그인하면 이 결과를 저장하고 성장 분석에 반영할 수 있어요.',
+                              style: TextStyle(color: TalkColors.textSecondary, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                   FilledButton(onPressed: () => _loginAndSave(context), child: const Text('로그인 후 저장')),
                 ],
@@ -112,7 +125,9 @@ class ResultScreen extends StatelessWidget {
             children: [
               FilledButton.icon(
                 onPressed: () => Navigator.pushReplacement(
-                    context, MaterialPageRoute(builder: (_) => ConversationScreen(config: r.config))),
+                  context,
+                  MaterialPageRoute(builder: (_) => ConversationScreen(config: r.config)),
+                ),
                 icon: const Icon(Icons.replay_rounded),
                 label: const Text('다시 연습하기'),
               ),
@@ -148,16 +163,24 @@ class _Summary extends StatelessWidget {
     final info = Column(
       crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
-          Pill(label: '${r.config.type.label} 연습', icon: r.config.type.icon),
-          Pill(label: r.config.difficulty.label, color: TalkColors.textSecondary),
-          Pill(label: 'AI 분석 완료', color: TalkColors.accent, icon: Icons.auto_awesome),
-        ]),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          children: [
+            Pill(label: '${r.config.type.label} 연습', icon: r.config.type.icon),
+            Pill(label: r.config.difficulty.label, color: TalkColors.textSecondary),
+            Pill(label: 'AI 분석 완료', color: TalkColors.accent, icon: Icons.auto_awesome),
+          ],
+        ),
         const SizedBox(height: 12),
         Text(r.config.topicLabel, style: t.headlineSmall, textAlign: wide ? TextAlign.start : TextAlign.center),
         const SizedBox(height: 6),
-        Text(r.summary,
-            style: t.bodyMedium?.copyWith(fontSize: 15), textAlign: wide ? TextAlign.start : TextAlign.center),
+        Text(
+          r.summary,
+          style: t.bodyMedium?.copyWith(fontSize: 15),
+          textAlign: wide ? TextAlign.start : TextAlign.center,
+        ),
         const SizedBox(height: 8),
         Text('${formatDateTime(r.startedAt)} · 질문 ${r.config.questionCount}개', style: t.bodySmall),
       ],
@@ -166,16 +189,20 @@ class _Summary extends StatelessWidget {
     return BrandCard(
       padding: const EdgeInsets.all(28),
       child: wide
-          ? Row(children: [
-              ScoreRing(score: r.overall, size: 148),
-              const SizedBox(width: 32),
-              Expanded(child: info),
-            ])
-          : Column(children: [
-              ScoreRing(score: r.overall, size: 140),
-              const SizedBox(height: 20),
-              info,
-            ]),
+          ? Row(
+              children: [
+                ScoreRing(score: r.overall, size: 148),
+                const SizedBox(width: 32),
+                Expanded(child: info),
+              ],
+            )
+          : Column(
+              children: [
+                ScoreRing(score: r.overall, size: 140),
+                const SizedBox(height: 20),
+                info,
+              ],
+            ),
     );
   }
 }
@@ -212,13 +239,7 @@ class _WeaknessCard extends StatelessWidget {
 }
 
 class _PointCard extends StatelessWidget {
-  const _PointCard({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.items,
-    this.highlight,
-  });
+  const _PointCard({required this.title, required this.icon, required this.color, required this.items, this.highlight});
   final String title;
   final IconData icon;
   final Color color;
@@ -231,11 +252,13 @@ class _PointCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            IconTile(icon: icon, color: color, size: 32),
-            const SizedBox(width: 10),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ]),
+          Row(
+            children: [
+              IconTile(icon: icon, color: color, size: 32),
+              const SizedBox(width: 10),
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+            ],
+          ),
           const SizedBox(height: 14),
           if (highlight != null)
             Container(
@@ -251,14 +274,21 @@ class _PointCard extends StatelessWidget {
           for (final s in items)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 7),
-                  child: Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(s, style: const TextStyle(height: 1.45))),
-              ]),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 7),
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(s, style: const TextStyle(height: 1.45))),
+                ],
+              ),
             ),
         ],
       ),
@@ -276,16 +306,24 @@ class _MetricGrid extends StatelessWidget {
     return SectionCard(
       title: '항목별 점수',
       icon: Icons.analytics_outlined,
-      child: LayoutBuilder(builder: (context, c) {
-        final cols = c.maxWidth >= 640 ? 3 : (c.maxWidth >= 360 ? 2 : 1);
-        const gap = 12.0;
-        final w = (c.maxWidth - gap * (cols - 1)) / cols;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [for (final m in Metric.values) SizedBox(width: w, child: _MetricTile(record: record, metric: m))],
-        );
-      }),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final cols = c.maxWidth >= 640 ? 3 : (c.maxWidth >= 360 ? 2 : 1);
+          const gap = 12.0;
+          final w = (c.maxWidth - gap * (cols - 1)) / cols;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final m in Metric.values)
+                SizedBox(
+                  width: w,
+                  child: _MetricTile(record: record, metric: m),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -303,31 +341,39 @@ class _MetricTile extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: TalkColors.background,
-        borderRadius: BorderRadius.circular(TalkRadius.button),
-      ),
+      decoration: BoxDecoration(color: TalkColors.background, borderRadius: BorderRadius.circular(TalkRadius.button)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Expanded(child: Text(metric.label, style: const TextStyle(fontWeight: FontWeight.w700))),
-            if (low)
-              Tooltip(
-                message: metric == Metric.delivery
-                    ? '텍스트 답변만으로는 음성 전달력을 판단하기 어려워 텍스트 기반으로 평가했습니다.'
-                    : '평가 근거가 충분하지 않습니다.',
-                child: const Pill(label: '낮은 신뢰도', color: TalkColors.warning),
+          Row(
+            children: [
+              Expanded(
+                child: Text(metric.label, style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
-          ]),
+              if (low)
+                Tooltip(
+                  message: metric == Metric.delivery
+                      ? '텍스트 답변만으로는 음성 전달력을 판단하기 어려워 텍스트 기반으로 평가했습니다.'
+                      : '평가 근거가 충분하지 않습니다.',
+                  child: const Pill(label: '낮은 신뢰도', color: TalkColors.warning),
+                ),
+            ],
+          ),
           const SizedBox(height: 8),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(score?.toString() ?? '-',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: color, height: 1)),
-            const SizedBox(width: 6),
-            Text(score == null ? '평가 불가' : gradeLabel(score),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
-          ]),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                score?.toString() ?? '-',
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: color, height: 1),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                score == null ? '평가 불가' : gradeLabel(score),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           LinearProgressIndicator(
             value: (score ?? 0) / 100,
@@ -362,15 +408,23 @@ class _FeedbackCard extends StatelessWidget {
             border: Border.all(color: filled ? color.withValues(alpha: 0.18) : TalkColors.border),
             borderRadius: BorderRadius.circular(TalkRadius.button),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(icon, size: 16, color: color),
-              const SizedBox(width: 6),
-              Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: color, fontSize: 13)),
-            ]),
-            const SizedBox(height: 6),
-            Text(text, style: const TextStyle(height: 1.55)),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, size: 16, color: color),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(fontWeight: FontWeight.w700, color: color, fontSize: 13),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(text, style: const TextStyle(height: 1.55)),
+            ],
+          ),
         );
 
     return BrandCard(
@@ -384,14 +438,21 @@ class _FeedbackCard extends StatelessWidget {
           height: 32,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: TalkColors.primarySoft, borderRadius: BorderRadius.circular(10)),
-          child: Text('Q${index + 1}',
-              style: const TextStyle(color: TalkColors.primary, fontWeight: FontWeight.w800, fontSize: 13)),
+          child: Text(
+            'Q${index + 1}',
+            style: const TextStyle(color: TalkColors.primary, fontWeight: FontWeight.w800, fontSize: 13),
+          ),
         ),
         title: Text(fb.question, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.titleSmall),
         trailing: fb.skipped ? const Pill(label: '건너뜀', color: TalkColors.textSecondary) : ScoreBadge(score: fb.score),
         children: [
-          block('내 답변', fb.answer ?? '(답변 없음)',
-              icon: Icons.person_outline_rounded, color: TalkColors.textSecondary, filled: false),
+          block(
+            '내 답변',
+            fb.answer ?? '(답변 없음)',
+            icon: Icons.person_outline_rounded,
+            color: TalkColors.textSecondary,
+            filled: false,
+          ),
           if (!fb.skipped) block('잘한 점', fb.strength, icon: Icons.check_circle_outline, color: TalkColors.success),
           block('문제점', fb.problem, icon: Icons.error_outline_rounded, color: TalkColors.warning),
           block('AI 개선 답변', fb.improvedAnswer, icon: Icons.auto_awesome, color: TalkColors.accent),
