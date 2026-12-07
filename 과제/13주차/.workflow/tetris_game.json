@@ -1,0 +1,32 @@
+{
+  "feature": "tetris_game",
+  "history": [
+    {
+      "from": "none",
+      "to": "planned",
+      "at": "2026-11-24T15:46:17.626666"
+    },
+    {
+      "from": "planned",
+      "to": "implemented",
+      "at": "2026-11-24T15:49:11.347552"
+    },
+    {
+      "from": "implemented",
+      "to": "tested",
+      "at": "2026-11-24T15:49:30.902746"
+    },
+    {
+      "from": "tested",
+      "to": "verified",
+      "at": "2026-11-24T15:50:03.438767"
+    }
+  ],
+  "source": "lib/models/tetris_game.dart",
+  "test": "test/models/tetris_game_test.dart",
+  "state": "verified",
+  "hashes": {
+    "source": "333355ce",
+    "test": "a955f3e0"
+  }
+}

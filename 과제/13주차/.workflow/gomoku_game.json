@@ -1,0 +1,32 @@
+{
+  "feature": "gomoku_game",
+  "history": [
+    {
+      "from": "none",
+      "to": "planned",
+      "at": "2026-11-24T15:29:36.275922"
+    },
+    {
+      "from": "planned",
+      "to": "implemented",
+      "at": "2026-11-24T15:29:40.461529"
+    },
+    {
+      "from": "implemented",
+      "to": "tested",
+      "at": "2026-11-24T15:29:48.801502"
+    },
+    {
+      "from": "tested",
+      "to": "verified",
+      "at": "2026-11-24T15:29:51.046055"
+    }
+  ],
+  "source": "lib/models/gomoku_game.dart",
+  "test": "test/models/gomoku_game_test.dart",
+  "state": "verified",
+  "hashes": {
+    "source": "2ae9ac01",
+    "test": "f0cc2fa5"
+  }
+}
