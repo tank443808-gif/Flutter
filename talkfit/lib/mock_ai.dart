@@ -196,6 +196,44 @@ class MockAi {
     PracticeType.conversation => '오늘은 오랜만에 친구를 만나 카페에 다녀왔어요. 날씨가 좋아서 산책도 했는데 덕분에 기분이 많이 좋아졌어요. 혹시 요즘 자주 가시는 곳 있으세요?',
   };
 
+  /// AI 없이 계산으로 만드는 성장 분석 (데모 모드, AI 실패 시 대체용)
+  static GrowthInsight growthInsight(List<PracticeRecord> records) {
+    List<String> top(Iterable<String> items) {
+      final count = <String, int>{};
+      for (final s in items) {
+        count[s] = (count[s] ?? 0) + 1;
+      }
+      final sorted = count.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+      return sorted.take(3).map((e) => '${e.key} (${e.value}회)').toList();
+    }
+
+    final scored = records.where((r) => r.overall != null).toList();
+    Metric? weakest;
+    if (scored.isNotEmpty) {
+      final avg = {
+        for (final m in Metric.values)
+          m: scored.map((r) => r.metricScores[m] ?? 0).reduce((a, b) => a + b) / scored.length,
+      };
+      weakest = (avg.entries.toList()..sort((a, b) => a.value.compareTo(b.value))).first.key;
+    }
+    final first = scored.isEmpty ? null : scored.first.overall;
+    final last = scored.isEmpty ? null : scored.last.overall;
+
+    return GrowthInsight(
+      summary: first == null || last == null
+          ? '평가된 연습 기록이 없어요.'
+          : '총 ${scored.length}회 연습에서 종합 점수가 $first점 → $last점으로 '
+                '${last >= first ? '${last - first}점 올랐어요' : '${first - last}점 내려갔어요'}.',
+      recurringProblems: top(scored.expand((r) => r.weaknesses)),
+      strengths: top(scored.expand((r) => r.strengths)),
+      recommendations: weakest == null
+          ? const []
+          : [GrowthTip(title: '${weakest.label} 집중 연습', how: '${weakest.description}에 집중해 보세요. ${_tip(weakest)}')],
+      focusMetric: weakest,
+      byAi: false,
+    );
+  }
+
   /// 로그인 시 기록/성장 분석 화면 확인용 데모 데이터
   static List<PracticeRecord> demoRecords() {
     final rnd = Random(7);

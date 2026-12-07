@@ -176,7 +176,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     onLeave: _confirmLeave,
                   )
                 : analyzing
-                ? const _AnalyzingView()
+                ? _AnalyzingView(controller: _c)
                 : Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 760),
@@ -675,7 +675,8 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _AnalyzingView extends StatelessWidget {
-  const _AnalyzingView();
+  const _AnalyzingView({required this.controller});
+  final PracticeController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -697,9 +698,25 @@ class _AnalyzingView extends StatelessWidget {
               const SizedBox(height: 20),
               Text('AI가 답변을 분석하고 있어요', style: t.titleMedium),
               const SizedBox(height: 6),
-              Text('6개 항목 점수와 개선 답변을 만들고 있어요.', style: t.bodySmall),
+              Text(
+                controller.reviewsTotal == 0 || controller.reviewsDone >= controller.reviewsTotal
+                    ? '답변 분석을 마치고 종합 결과를 정리하고 있어요.'
+                    : '답변 분석 ${controller.reviewsDone} / ${controller.reviewsTotal} 완료 · 나머지를 분석하고 있어요.',
+                style: t.bodySmall,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 20),
-              const SizedBox(width: 200, child: LinearProgressIndicator(color: TalkColors.accent, minHeight: 4)),
+              SizedBox(
+                width: 200,
+                child: LinearProgressIndicator(
+                  color: TalkColors.accent,
+                  minHeight: 4,
+                  // 답변 분석 진행률 (모두 끝나면 종합 정리 중 → 움직이는 막대)
+                  value: controller.reviewsTotal == 0 || controller.reviewsDone >= controller.reviewsTotal
+                      ? null
+                      : controller.reviewsDone / controller.reviewsTotal,
+                ),
+              ),
             ],
           ),
         ),

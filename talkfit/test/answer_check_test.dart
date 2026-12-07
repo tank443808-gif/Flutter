@@ -89,47 +89,38 @@ void main() {
       expect(r.feedbacks.single.score, 0);
     });
 
-    test('의미 없는 답변은 AI 가 점수를 줘도 0점, 대화 기록에 자동 검사 표시', () async {
-      late String sentUser;
+    test('의미 없는 답변은 AI 에 보내지 않고 0점, 정상 답변만 AI 가 분석', () async {
+      final evaluated = <String>[];
       final coach = ClaudeCoach(
         ClaudeClient(
           'k',
           httpClient: MockClient((req) async {
-            sentUser = ((jsonDecode(req.body) as Map)['messages'] as List).first['content'] as String;
-            final body = {
-              'summary': '요약',
-              'strengths': <String>[],
-              'weaknesses': <String>[],
-              'first_to_improve': '개선',
-              'metrics': [
-                for (final k in ['clarity', 'specificity', 'logic', 'delivery', 'creativity', 'relevance'])
-                  {'metric': k, 'evaluable': true, 'score': 60, 'low_confidence': false, 'evidence': ''},
-              ],
-              'answers': [
-                {
-                  'question_index': 1,
-                  'score': 70,
-                  'strength': '좋음',
-                  'problem': '-',
-                  'improved_answer': '개선',
-                  'reason': '이유',
-                },
-                {
-                  'question_index': 2,
-                  'score': 75,
-                  'strength': '경험을 바탕으로 답변을 구성했습니다.',
-                  'problem': '-',
-                  'improved_answer': '개선',
-                  'reason': '이유',
-                },
-              ],
-            };
+            final body = jsonDecode(req.body) as Map;
+            final user = (body['messages'] as List).first['content'] as String;
+            final required = (((body['output_config'] as Map)['format'] as Map)['schema'] as Map)['required'] as List;
+            final Map<String, dynamic> out;
+            if (required.contains('improved_answer')) {
+              evaluated.add(user.split('## 평가할 답변').last);
+              out = {
+                'score': 70,
+                'strength': '좋음',
+                'problem': '-',
+                'improved_answer': '개선',
+                'reason': '이유',
+                'metrics': [
+                  for (final k in ['clarity', 'specificity', 'logic', 'delivery', 'creativity', 'relevance'])
+                    {'metric': k, 'evaluable': true, 'score': 60, 'evidence': ''},
+                ],
+              };
+            } else {
+              out = {'summary': '요약', 'strengths': <String>[], 'weaknesses': <String>[], 'first_to_improve': '개선'};
+            }
             return http.Response.bytes(
               utf8.encode(
                 jsonEncode({
                   'stop_reason': 'end_turn',
                   'content': [
-                    {'type': 'text', 'text': jsonEncode(body)},
+                    {'type': 'text', 'text': jsonEncode(out)},
                   ],
                 }),
               ),
@@ -145,11 +136,14 @@ void main() {
         startedAt: DateTime(2026, 12, 1),
         usedVoice: false,
       );
-      expect(sentUser, contains('[자동 검사:'));
+      expect(evaluated, hasLength(1)); // 정상 답변만 AI 분석
+      expect(evaluated.single, contains('꼼꼼함'));
       expect(r.feedbacks[0].score, 70);
-      expect(r.feedbacks[1].score, 0); // AI 가 75점을 줘도 0점
+      expect(r.feedbacks[1].score, 0);
       expect(r.feedbacks[1].strength, '-');
       expect(r.feedbacks[1].problem, contains('자음'));
+      // 의미 없는 답변이 섞이면 항목 점수도 내려간다 (60과 0의 평균)
+      expect(r.metricScores[Metric.clarity], 30);
     });
   });
 }

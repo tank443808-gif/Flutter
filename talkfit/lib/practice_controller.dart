@@ -56,6 +56,14 @@ class PracticeController extends ChangeNotifier {
   ChatPhase phase = ChatPhase.aiThinking;
   final List<ChatMessage> messages = [];
   final List<QaTurn> _qa = [];
+
+  /// 답변마다 미리 시작한 AI 분석 (연습이 끝날 때 대기 시간을 줄이기 위해)
+  final List<Future<AnswerReview>?> _reviews = [];
+  int _reviewsDone = 0;
+
+  /// 분석이 끝난 답변 수 / 전체 질문 수 (분석 화면 진행 표시용)
+  int get reviewsDone => _reviewsDone;
+  int get reviewsTotal => _qa.length;
   int questionNo = 0; // 1부터 시작
   bool usedVoice = false;
   PracticeRecord? result;
@@ -202,6 +210,7 @@ class PracticeController extends ChangeNotifier {
     _stopSpeechForNext();
     messages.add(ChatMessage(isAi: false, text: text));
     _qa.add((messages.lastWhere((m) => m.isAi).text, text));
+    _startReview();
     input.clear();
     _next();
   }
@@ -212,7 +221,24 @@ class PracticeController extends ChangeNotifier {
     input.clear();
     messages.add(const ChatMessage(isAi: false, text: '(건너뜀)'));
     _qa.add((messages.lastWhere((m) => m.isAi).text, null));
+    _startReview();
     _next();
+  }
+
+  /// 방금 낸 답변의 분석을 뒤에서 바로 시작한다 (사용자가 다음 질문에 답하는 동안 진행).
+  void _startReview() {
+    final index = _qa.length - 1;
+    final future = coach.reviewAnswer(config, List.unmodifiable(_qa), index);
+    _reviews.add(future);
+    future.then(
+      (_) => _markReviewed(),
+      onError: (_) => _markReviewed(), // 실패한 분석은 마지막에 다시 시도
+    );
+  }
+
+  void _markReviewed() {
+    _reviewsDone++;
+    if (phase == ChatPhase.analyzing) notifyListeners();
   }
 
   void _next() {
@@ -231,6 +257,7 @@ class PracticeController extends ChangeNotifier {
     try {
       result = await coach.evaluate(
         config: config,
+        pending: List.unmodifiable(_reviews),
         qa: List.unmodifiable(_qa),
         startedAt: startedAt,
         usedVoice: usedVoice,

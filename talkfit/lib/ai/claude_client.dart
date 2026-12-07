@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'llm_client.dart';
+
 /// AI 호출 실패 시 사용자에게 보여줄 메시지를 담는 예외
 class AiException implements Exception {
   const AiException(this.message);
@@ -16,16 +18,20 @@ class AiException implements Exception {
 ///
 /// 주의: 웹 빌드에서 API 키를 앱에 넣으면 브라우저에서 키가 노출된다.
 /// 개발/시연용으로만 사용하고, 배포 시에는 서버(프록시)를 거쳐 호출해야 한다.
-class ClaudeClient {
+class ClaudeClient implements JsonLlmClient {
   ClaudeClient(this._apiKey, {http.Client? httpClient}) : _http = httpClient ?? http.Client();
 
   final String _apiKey;
   final http.Client _http;
 
   static const model = 'claude-opus-5-5';
+
+  @override
+  String get label => 'Claude ($model)';
   static final _endpoint = Uri.parse('https://api.anthropic.com/v1/messages');
 
   /// 구조화된 출력(JSON 스키마)으로 응답을 받아 Map 으로 돌려준다.
+  @override
   Future<Map<String, dynamic>> createJson({
     required String system,
     required String user,
