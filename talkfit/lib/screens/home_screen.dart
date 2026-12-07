@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
-        title: wide ? const Text('대시보드') : const TalkLogo(size: 28),
+        title: wide ? const Text('대시보드') : const HomeLogoButton(logo: TalkLogo(size: 28)),
         actions: [
           if (app.isLoggedIn)
             PopupMenuButton<String>(

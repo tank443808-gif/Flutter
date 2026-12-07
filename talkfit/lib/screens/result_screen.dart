@@ -37,6 +37,7 @@ class ResultScreen extends StatelessWidget {
       body: PageBody(
         maxWidth: 960,
         children: [
+          if (!r.evaluatedByAi) ...[const _DemoNotice(), const SizedBox(height: 16)],
           _Summary(record: r),
           const SizedBox(height: 16),
           if (wide)
@@ -170,7 +171,9 @@ class _Summary extends StatelessWidget {
           children: [
             Pill(label: '${r.config.type.label} 연습', icon: r.config.type.icon),
             Pill(label: r.config.difficulty.label, color: TalkColors.textSecondary),
-            Pill(label: 'AI 분석 완료', color: TalkColors.accent, icon: Icons.auto_awesome),
+            r.evaluatedByAi
+                ? const Pill(label: 'AI 분석 완료', color: TalkColors.accent, icon: Icons.auto_awesome)
+                : const Pill(label: '데모 분석', color: TalkColors.warning, icon: Icons.science_outlined),
           ],
         ),
         const SizedBox(height: 12),
@@ -383,6 +386,10 @@ class _MetricTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(metric.description, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12)),
+          if (record.metricEvidence[metric] case final ev?) ...[
+            const SizedBox(height: 8),
+            Text('근거: $ev', style: const TextStyle(fontSize: 12.5, color: TalkColors.text, height: 1.45)),
+          ],
         ],
       ),
     );
@@ -453,10 +460,50 @@ class _FeedbackCard extends StatelessWidget {
             color: TalkColors.textSecondary,
             filled: false,
           ),
-          if (!fb.skipped) block('잘한 점', fb.strength, icon: Icons.check_circle_outline, color: TalkColors.success),
+          if (!fb.skipped && fb.strength != '-')
+            block('잘한 점', fb.strength, icon: Icons.check_circle_outline, color: TalkColors.success),
           block('문제점', fb.problem, icon: Icons.error_outline_rounded, color: TalkColors.warning),
-          block('AI 개선 답변', fb.improvedAnswer, icon: Icons.auto_awesome, color: TalkColors.accent),
+          if (fb.improvedAnswer != '-')
+            block('AI 개선 답변', fb.improvedAnswer, icon: Icons.auto_awesome, color: TalkColors.accent),
           block('개선 이유', fb.reason, icon: Icons.lightbulb_outline_rounded, color: TalkColors.primary),
+        ],
+      ),
+    );
+  }
+}
+
+/// 실제 AI 가 아닌 데모(임시) 평가일 때 안내
+class _DemoNotice extends StatelessWidget {
+  const _DemoNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: TalkColors.warningSoft,
+        border: Border.all(color: TalkColors.warning.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(TalkRadius.card),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.science_outlined, color: TalkColors.warning),
+          SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('데모 평가 결과예요', style: TextStyle(fontWeight: FontWeight.w700)),
+                SizedBox(height: 4),
+                Text(
+                  'AI가 연결되지 않아 실제 답변 내용을 분석하지 않은 임시 결과예요. '
+                  'env.json 에 ANTHROPIC_API_KEY 를 넣고 앱을 다시 실행하면 Claude가 답변을 읽고 평가해요.',
+                  style: TextStyle(fontSize: 13, height: 1.5, color: TalkColors.text),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

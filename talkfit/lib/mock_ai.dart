@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'ai/answer_check.dart';
 import 'models.dart';
 
 /// 실제 AI 연동 전까지 사용하는 임시 질문/평가 생성기.
@@ -100,6 +101,19 @@ class MockAi {
           reason: '질문 의도를 파악해 결론부터 짧게라도 답하면 평가와 연습에 도움이 됩니다.',
         );
       }
+      // 같은 글자 반복·자음만 입력 등 의미 없는 답변은 길이와 상관없이 0점
+      final invalid = AnswerCheck.problem(a);
+      if (invalid != null) {
+        return AnswerFeedback(
+          question: e.$1,
+          answer: a,
+          score: 0,
+          strength: '-',
+          problem: invalid,
+          improvedAnswer: _improved(config.type),
+          reason: '질문에 맞는 실제 내용(결론, 근거가 되는 경험·사례)을 말해야 평가하고 개선 방향을 드릴 수 있어요.',
+        );
+      }
       final s = _answerScore(a, rnd);
       final short = a.trim().length < 40;
       return AnswerFeedback(
@@ -117,7 +131,9 @@ class MockAi {
 
     final scores = <Metric, int?>{};
     final low = <Metric>{};
-    if (answered.isEmpty) {
+    final meaningful = answered.where((e) => AnswerCheck.isMeaningful(e.$2)).length;
+    if (meaningful == 0) {
+      // 평가할 근거가 없으면 점수를 지어내지 않는다 (PRD: 평가 불가)
       for (final m in Metric.values) {
         scores[m] = null;
       }
@@ -147,7 +163,9 @@ class MockAi {
       lowConfidence: low,
       overall: overall,
       summary: overall == null
-          ? '평가할 수 있는 답변이 없어 점수를 산출하지 못했습니다.'
+          ? (answered.isEmpty
+                ? '평가할 수 있는 답변이 없어 점수를 산출하지 못했습니다.'
+                : '의미 있는 내용의 답변이 없어 평가할 수 없어요. 질문에 맞는 내용을 말하거나 입력해 보세요.')
           : overall >= 80
           ? '전반적으로 안정적이고 설득력 있는 답변이었습니다.'
           : overall >= 60
@@ -155,7 +173,9 @@ class MockAi {
           : '답변의 구체성과 구조를 집중적으로 연습해 보세요.',
       strengths: sorted.isEmpty ? [] : sorted.take(2).map((e) => '${e.key.label}이(가) 돋보였습니다').toList(),
       weaknesses: sorted.isEmpty ? [] : sorted.reversed.take(2).map((e) => '${e.key.label} 보완 필요').toList(),
-      firstToImprove: sorted.isEmpty ? '먼저 질문에 짧게라도 답변해 보세요.' : '${sorted.last.key.label}: ${_tip(sorted.last.key)}',
+      firstToImprove: sorted.isEmpty
+          ? '먼저 질문에 맞는 내용으로 짧게라도 답변해 보세요.'
+          : '${sorted.last.key.label}: ${_tip(sorted.last.key)}',
       feedbacks: feedbacks,
     );
   }

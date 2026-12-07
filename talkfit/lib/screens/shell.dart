@@ -78,7 +78,10 @@ class _SideMenu extends StatelessWidget {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(24, 24, 24, 32),
-              child: Align(alignment: Alignment.centerLeft, child: TalkLogo(size: 30)),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: HomeLogoButton(logo: TalkLogo(size: 30)),
+              ),
             ),
             for (var i = 0; i < AppShell.destinations.length; i++)
               _MenuItem(

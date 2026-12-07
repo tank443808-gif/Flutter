@@ -1,6 +1,38 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import '../theme.dart';
+
+/// 누르면 홈 화면으로 가는 로고 (웹사이트 로고처럼 동작)
+class HomeLogoButton extends StatelessWidget {
+  const HomeLogoButton({super.key, required this.logo});
+  final TalkLogo logo;
+
+  /// 홈 탭으로 바꾸고, 위에 열린 화면(로그인·설정 등)을 모두 닫는다.
+  static void goHome(BuildContext context) {
+    AppScope.read(context).tab = 0;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'TalkFit 홈으로 이동',
+      child: Tooltip(
+        message: '홈으로',
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(TalkRadius.button),
+            onTap: () => goHome(context),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4), child: logo),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// TalkFit 로고: 말풍선 + 음성 파형 심볼, 워드마크, (선택) 슬로건
 class TalkLogo extends StatelessWidget {

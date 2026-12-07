@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../ai/ai_coach.dart';
+import '../speech/speech_service.dart';
+import '../speech/tts_service.dart';
 import '../app_state.dart';
 import '../models.dart';
 import '../practice_controller.dart';
@@ -26,8 +29,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void initState() {
     super.initState();
-    _c = PracticeController(config: widget.config, voiceInputMode: AppScope.read(context).voiceInputMode)
-      ..addListener(_onChange);
+    _c = PracticeController(
+      config: widget.config,
+      voiceInputMode: AppScope.read(context).voiceInputMode,
+      coach: AiCoach.instance,
+      speech: SpeechService.instance,
+      tts: TtsService.instance,
+      voiceOutput: AppScope.read(context).aiVoice,
+      voiceStyle: AppState.voiceStyleFor(widget.config),
+    )..addListener(_onChange);
     _c.start();
     _clock = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
   }
@@ -104,7 +114,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
         final elapsed = DateTime.now().difference(_c.startedAt);
         final mm = elapsed.inMinutes.toString().padLeft(2, '0');
         final ss = (elapsed.inSeconds % 60).toString().padLeft(2, '0');
-        final analyzing = _c.phase == ChatPhase.analyzing || _c.phase == ChatPhase.done;
+        final evalError = _c.phase == ChatPhase.error && _c.errorStage == ErrorStage.evaluation;
+        final questionError = _c.phase == ChatPhase.error && _c.errorStage == ErrorStage.question;
+        final analyzing = _c.phase == ChatPhase.analyzing || _c.phase == ChatPhase.done || evalError;
 
         return PopScope(
           canPop: false,
@@ -154,17 +166,28 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 ),
               ),
             ),
-            body: analyzing
+            body: evalError
+                ? _ErrorView(
+                    title: '분석에 실패했어요',
+                    message: _c.errorMessage ?? '',
+                    note: '대화 내용은 그대로 남아 있어요. 다시 분석할 수 있어요.',
+                    retryLabel: '다시 분석하기',
+                    onRetry: _c.retry,
+                    onLeave: _confirmLeave,
+                  )
+                : analyzing
                 ? const _AnalyzingView()
                 : Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 760),
                       child: Column(
                         children: [
+                          if (!_c.coach.isLive) const _DemoBanner(),
                           _AvatarHeader(controller: _c),
                           Expanded(
                             child: _MessageList(controller: _c, scroll: _scroll),
                           ),
+                          if (questionError) _InlineError(message: _c.errorMessage ?? '', onRetry: _c.retry),
                           _InputArea(controller: _c),
                         ],
                       ),
@@ -252,6 +275,27 @@ class _AvatarHeader extends StatelessWidget {
               ],
             ),
           ),
+          if (controller.voiceOutput) ...[
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 32,
+              child: speaking
+                  ? TextButton.icon(
+                      onPressed: controller.skipSpeaking,
+                      icon: const Icon(Icons.skip_next_rounded, size: 18),
+                      label: const Text('음성 건너뛰기'),
+                      style: TextButton.styleFrom(foregroundColor: TalkColors.textSecondary),
+                    )
+                  : phase == ChatPhase.waiting
+                  ? TextButton.icon(
+                      onPressed: controller.replayQuestion,
+                      icon: const Icon(Icons.replay_rounded, size: 18),
+                      label: const Text('질문 다시 듣기'),
+                      style: TextButton.styleFrom(foregroundColor: TalkColors.accent),
+                    )
+                  : null,
+            ),
+          ],
         ],
       ),
     );
@@ -332,6 +376,7 @@ class _InputArea extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final listening = c.phase == ChatPhase.listening;
+    final preparing = c.phase == ChatPhase.preparingMic;
     final voice = c.inputMode == InputMode.voice;
     final canSubmit = c.canAnswer && !listening && c.input.text.trim().isNotEmpty;
 
@@ -403,6 +448,18 @@ class _InputArea extends StatelessWidget {
                   ),
                 ),
               ),
+              if (c.speechNotice case final notice?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.mic_off_rounded, size: 16, color: TalkColors.warning),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(notice, style: const TextStyle(fontSize: 12.5, height: 1.4))),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 12),
               if (voice)
                 Row(
@@ -410,7 +467,7 @@ class _InputArea extends StatelessWidget {
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: listening
+                        child: listening || preparing
                             ? TextButton(
                                 onPressed: c.cancelListening,
                                 style: TextButton.styleFrom(foregroundColor: TalkColors.textSecondary),
@@ -423,7 +480,7 @@ class _InputArea extends StatelessWidget {
                               ),
                       ),
                     ),
-                    _MicButton(listening: listening, onTap: c.canAnswer ? c.toggleMic : null),
+                    _MicButton(listening: listening, preparing: preparing, onTap: c.canAnswer ? c.toggleMic : null),
                     Expanded(
                       child: Align(alignment: Alignment.centerRight, child: submit),
                     ),
@@ -451,13 +508,14 @@ class _InputArea extends StatelessWidget {
 
 /// 크고 직관적인 마이크 버튼 (터치 영역 72px)
 class _MicButton extends StatelessWidget {
-  const _MicButton({required this.listening, required this.onTap});
+  const _MicButton({required this.listening, required this.preparing, required this.onTap});
   final bool listening;
+  final bool preparing;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onTap != null;
+    final enabled = onTap != null || preparing;
     return Semantics(
       button: true,
       label: listening ? '음성 인식 종료' : '음성 인식 시작',
@@ -487,15 +545,20 @@ class _MicButton extends StatelessWidget {
                         ]
                       : null,
                 ),
-                child: Icon(
-                  listening ? Icons.stop_rounded : Icons.mic_rounded,
-                  size: 34,
-                  color: enabled ? Colors.white : TalkColors.textSecondary,
-                ),
+                child: preparing
+                    ? const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                      )
+                    : Icon(
+                        listening ? Icons.stop_rounded : Icons.mic_rounded,
+                        size: 34,
+                        color: enabled ? Colors.white : TalkColors.textSecondary,
+                      ),
               ),
               const SizedBox(height: 6),
               Text(
-                listening ? '인식 종료' : '말하기',
+                preparing ? '준비 중' : (listening ? '인식 종료' : '말하기'),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -503,6 +566,107 @@ class _MicButton extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// API 키 없이 실행 중일 때 안내
+class _DemoBanner extends StatelessWidget {
+  const _DemoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: TalkColors.warningSoft, borderRadius: BorderRadius.circular(TalkRadius.button)),
+      child: const Row(
+        children: [
+          Icon(Icons.info_outline_rounded, size: 18, color: TalkColors.warning),
+          SizedBox(width: 8),
+          Expanded(child: Text('데모 모드: API 키가 없어 미리 정해진 질문으로 진행돼요.', style: TextStyle(fontSize: 12.5, height: 1.4))),
+        ],
+      ),
+    );
+  }
+}
+
+/// 질문 생성 중 오류 → 대화 아래에 안내 + 다시 시도
+class _InlineError extends StatelessWidget {
+  const _InlineError({required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: TalkColors.danger.withValues(alpha: 0.08),
+        border: Border.all(color: TalkColors.danger.withValues(alpha: 0.25)),
+        borderRadius: BorderRadius.circular(TalkRadius.button),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline_rounded, color: TalkColors.danger, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(message, style: const TextStyle(fontSize: 13, height: 1.4))),
+          TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+        ],
+      ),
+    );
+  }
+}
+
+/// 분석 실패 화면
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({
+    required this.title,
+    required this.message,
+    required this.note,
+    required this.retryLabel,
+    required this.onRetry,
+    required this.onLeave,
+  });
+  final String title, message, note, retryLabel;
+  final VoidCallback onRetry, onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: BrandCard(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const IconTile(icon: Icons.cloud_off_rounded, color: TalkColors.danger, size: 64),
+                const SizedBox(height: 18),
+                Text(title, style: t.titleMedium),
+                const SizedBox(height: 8),
+                Text(message, textAlign: TextAlign.center, style: const TextStyle(height: 1.5)),
+                const SizedBox(height: 6),
+                Text(note, textAlign: TextAlign.center, style: t.bodySmall),
+                const SizedBox(height: 22),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(retryLabel),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                ),
+                const SizedBox(height: 8),
+                TextButton(onPressed: onLeave, child: const Text('저장하지 않고 나가기')),
+              ],
+            ),
           ),
         ),
       ),

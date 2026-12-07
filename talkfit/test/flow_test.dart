@@ -3,8 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:talkfit/app_state.dart';
 import 'package:talkfit/main.dart';
+import 'package:talkfit/speech/speech_service.dart';
+import 'package:talkfit/speech/tts_service.dart';
+
+import 'fake_speech.dart';
+import 'fake_tts.dart';
 
 void main() {
+  setUp(() {
+    SpeechService.instance = FakeSpeech();
+    TtsService.instance = FakeTts();
+  });
+
   testWidgets('비회원 연습 → 결과 → 로그인 저장 → 기록/성장 분석', (tester) async {
     tester.view.physicalSize = const Size(400, 860);
     tester.view.devicePixelRatio = 1;
@@ -25,9 +35,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2500));
     expect(find.text('답변을 기다리고 있어요'), findsOneWidget);
 
-    // 음성 인식 시뮬레이션 → 종료 → 제출
+    // 음성 인식 → 중간 결과 표시 → 사용자가 종료 → 제출
     await tester.tap(find.text('말하기'));
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(); // 마이크 준비
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('인식 종료'), findsOneWidget);
+    expect(find.text('저는 캐시를 도입해'), findsOneWidget); // 부분 인식 결과
     await tester.tap(find.text('인식 종료'));
     await tester.pump();
     await tester.tap(find.text('답변 제출'));

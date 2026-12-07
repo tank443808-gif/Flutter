@@ -55,6 +55,17 @@ enum Metric {
   final String description;
 }
 
+/// AI(면접관) 목소리 성별
+enum VoiceGender {
+  auto('자동', '가장 자연스러운 목소리'),
+  male('남성', '차분한 남성 면접관'),
+  female('여성', '또렷한 여성 면접관');
+
+  const VoiceGender(this.label, this.description);
+  final String label;
+  final String description;
+}
+
 class PracticeConfig {
   const PracticeConfig({
     required this.type,
@@ -63,6 +74,9 @@ class PracticeConfig {
     this.difficulty = Difficulty.normal,
     this.questionCount = 5,
     this.inputMode = InputMode.voice,
+    this.voiceGender = VoiceGender.auto,
+    this.voiceId,
+    this.voiceName,
   });
 
   final PracticeType type;
@@ -72,7 +86,32 @@ class PracticeConfig {
   final int questionCount;
   final InputMode inputMode;
 
+  /// AI 목소리 (연습 설정에서 선택)
+  final VoiceGender voiceGender;
+
+  /// 직접 고른 성우 ID (Typecast voice_id). null 이면 성별에 맞춰 자동 선택
+  final String? voiceId;
+
+  /// 화면 표시용 성우 이름
+  final String? voiceName;
+
   String get topicLabel => topic.trim().isEmpty ? '자유 주제' : topic.trim();
+
+  /// 목소리 표시 문구 (예: "송진섭 앵커", "남성 · 자동 선택")
+  String get voiceLabel => voiceName ?? (voiceGender == VoiceGender.auto ? '자동 선택' : '${voiceGender.label} · 자동 선택');
+
+  /// 목소리만 바꾼 설정 (voiceId 를 null 로 되돌릴 수 있도록 별도 메서드)
+  PracticeConfig withVoice(VoiceGender gender, {String? id, String? name}) => PracticeConfig(
+    type: type,
+    topic: topic,
+    situation: situation,
+    difficulty: difficulty,
+    questionCount: questionCount,
+    inputMode: inputMode,
+    voiceGender: gender,
+    voiceId: id,
+    voiceName: name,
+  );
 
   PracticeConfig copyWith({
     PracticeType? type,
@@ -89,6 +128,9 @@ class PracticeConfig {
       difficulty: difficulty ?? this.difficulty,
       questionCount: questionCount ?? this.questionCount,
       inputMode: inputMode ?? this.inputMode,
+      voiceGender: voiceGender,
+      voiceId: voiceId,
+      voiceName: voiceName,
     );
   }
 }
@@ -139,6 +181,8 @@ class PracticeRecord {
     required this.weaknesses,
     required this.firstToImprove,
     required this.feedbacks,
+    this.metricEvidence = const {},
+    this.evaluatedByAi = false,
   });
 
   final String id;
@@ -157,4 +201,10 @@ class PracticeRecord {
   final List<String> weaknesses;
   final String firstToImprove;
   final List<AnswerFeedback> feedbacks;
+
+  /// 항목별 평가 근거 (AI 평가 시)
+  final Map<Metric, String> metricEvidence;
+
+  /// 실제 AI가 평가했는지 (false 면 Mock 평가)
+  final bool evaluatedByAi;
 }

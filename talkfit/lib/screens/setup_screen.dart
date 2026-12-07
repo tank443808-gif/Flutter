@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/voice_picker.dart';
 import 'conversation_screen.dart';
 
 /// 연습 설정: 빠른 연습(기본값) / 상세 설정
@@ -21,7 +23,7 @@ class _SetupScreenState extends State<SetupScreen> {
     PracticeType.conversation: ['취미 이야기', '여행', '첫 만남 스몰토크', '최근 본 영화'],
   };
 
-  late PracticeConfig _config = PracticeConfig(type: widget.type);
+  late PracticeConfig _config = AppScope.read(context).defaultConfig(widget.type);
   final _topic = TextEditingController();
   final _situation = TextEditingController();
 
@@ -33,6 +35,7 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   void _start(PracticeConfig config) {
+    AppScope.read(context).rememberVoice(config); // 다음 연습의 기본 목소리로 기억
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ConversationScreen(config: config)));
   }
 
@@ -40,9 +43,12 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 960;
 
+    final app = AppScope.of(context);
+    final quickConfig = app.defaultConfig(widget.type);
     final quick = _QuickStartCard(
       type: widget.type,
-      onStart: () => _start(PracticeConfig(type: widget.type)),
+      voiceLabel: app.aiVoice ? quickConfig.voiceLabel : '끔',
+      onStart: () => _start(quickConfig),
     );
     final detail = _detailCard(context);
 
@@ -141,6 +147,16 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           const SizedBox(height: 8),
           Text('AI는 음성과 텍스트로 함께 응답합니다. 연습 중에도 답변 방식을 바꿀 수 있어요.', style: t.bodySmall),
+          _label(_config.type == PracticeType.interview ? '면접관 목소리' : '${_config.type.aiRole} 목소리'),
+          if (AppScope.of(context).aiVoice)
+            VoicePicker(
+              gender: _config.voiceGender,
+              voiceId: _config.voiceId,
+              roleLabel: _config.type.aiRole,
+              onChanged: (g, id, name) => setState(() => _config = _config.withVoice(g, id: id, name: name)),
+            )
+          else
+            Text('AI 음성 응답이 꺼져 있어 질문을 텍스트로만 보여줘요. 설정에서 켤 수 있어요.', style: t.bodySmall),
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () => _start(_config),
@@ -160,8 +176,9 @@ class _SetupScreenState extends State<SetupScreen> {
 }
 
 class _QuickStartCard extends StatelessWidget {
-  const _QuickStartCard({required this.type, required this.onStart});
+  const _QuickStartCard({required this.type, required this.voiceLabel, required this.onStart});
   final PracticeType type;
+  final String voiceLabel;
   final VoidCallback onStart;
 
   @override
@@ -175,8 +192,16 @@ class _QuickStartCard extends StatelessWidget {
           Icon(icon, size: 18, color: TalkColors.textSecondary),
           const SizedBox(width: 10),
           Text(label, style: t.bodySmall?.copyWith(fontSize: 13.5)),
-          const Spacer(),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
@@ -211,6 +236,7 @@ class _QuickStartCard extends StatelessWidget {
                 item(Icons.format_list_numbered_rounded, '질문 수', '5개'),
                 item(Icons.mic_none_rounded, '대화 방식', '음성 + 텍스트'),
                 item(Icons.auto_awesome, 'AI 역할', type.aiRole),
+                item(Icons.record_voice_over_outlined, '${type.aiRole} 목소리', voiceLabel),
               ],
             ),
           ),

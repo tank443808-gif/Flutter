@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'mock_ai.dart';
 import 'models.dart';
+import 'speech/tts_service.dart';
 
 /// 앱 전역 상태: 로그인, 연습 기록, 사용자 설정, 현재 탭
 class AppState extends ChangeNotifier {
@@ -77,6 +78,51 @@ class AppState extends ChangeNotifier {
 
   set notifications(bool v) {
     _notifications = v;
+    notifyListeners();
+  }
+
+  /// 면접관(AI) 목소리 성별
+  VoiceGender _aiVoiceGender = VoiceGender.auto;
+  VoiceGender get aiVoiceGender => _aiVoiceGender;
+  set aiVoiceGender(VoiceGender v) {
+    _aiVoiceGender = v;
+    _aiVoiceId = null; // 성별을 바꾸면 그 성별의 추천 목소리로 다시 자동 선택
+    notifyListeners();
+  }
+
+  /// 직접 고른 면접관 성우 (Typecast voice_id, null = 자동)
+  String? _aiVoiceId;
+  String? get aiVoiceId => _aiVoiceId;
+  set aiVoiceId(String? v) {
+    _aiVoiceId = v;
+    notifyListeners();
+  }
+
+  /// 마지막으로 고른 목소리 이름 (다음 연습의 기본값)
+  String? _aiVoiceName;
+
+  /// 연습 설정에서 고른 목소리를 다음 연습의 기본값으로 기억
+  void rememberVoice(PracticeConfig c) {
+    _aiVoiceGender = c.voiceGender;
+    _aiVoiceId = c.voiceId;
+    _aiVoiceName = c.voiceName;
+    notifyListeners();
+  }
+
+  /// 기본 설정(빠른 연습 등)에 마지막 목소리 적용
+  PracticeConfig defaultConfig(PracticeType type) =>
+      PracticeConfig(type: type).withVoice(_aiVoiceGender, id: _aiVoiceId, name: _aiVoiceName);
+
+  /// 연습 설정에 맞는 말투 (면접은 차분한 면접관 말투)
+  static SpeakStyle voiceStyleFor(PracticeConfig c) => c.type == PracticeType.interview
+      ? SpeakStyle.interviewer(c.voiceGender, voiceId: c.voiceId)
+      : SpeakStyle.casual(c.voiceGender, voiceId: c.voiceId);
+
+  /// AI 질문을 음성으로 읽어 줄지
+  bool _aiVoice = true;
+  bool get aiVoice => _aiVoice;
+  set aiVoice(bool v) {
+    _aiVoice = v;
     notifyListeners();
   }
 

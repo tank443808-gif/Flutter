@@ -71,7 +71,7 @@ class SettingsScreen extends StatelessWidget {
 
           // ── 음성 입력 ──
           SectionCard(
-            title: '음성 입력 방식',
+            title: '음성',
             icon: Icons.mic_none_rounded,
             child: Column(
               children: [
@@ -85,6 +85,17 @@ class SettingsScreen extends StatelessWidget {
                       onTap: () => app.voiceInputMode = m,
                     ),
                   ),
+                const Divider(height: 28),
+                _SwitchRow(
+                  title: 'AI 음성 응답',
+                  subtitle: 'AI의 질문을 음성으로 읽어 줍니다. 끄면 텍스트로만 표시됩니다.',
+                  value: app.aiVoice,
+                  onChanged: (v) => app.aiVoice = v,
+                ),
+                if (app.aiVoice) ...[
+                  const SizedBox(height: 10),
+                  Text('면접관 목소리는 각 연습의 [연습 설정] 화면에서 고를 수 있어요.', style: t.bodySmall),
+                ],
               ],
             ),
           ),
@@ -115,7 +126,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          const Center(child: TalkLogo(size: 26, showSlogan: true)),
+          const Center(child: HomeLogoButton(logo: TalkLogo(size: 26, showSlogan: true))),
         ],
       ),
     );

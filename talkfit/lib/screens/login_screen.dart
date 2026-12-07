@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Center(child: TalkLogo(size: 44, showSlogan: true)),
+                  const Center(child: HomeLogoButton(logo: TalkLogo(size: 44, showSlogan: true))),
                   const SizedBox(height: 28),
                   BrandCard(
                     padding: const EdgeInsets.all(28),

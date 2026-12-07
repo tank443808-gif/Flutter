@@ -1,0 +1,5 @@
+{
+  // F5, ▶ 실행 버튼, "Run Without Debugging" 등 어떤 방식으로 실행해도
+  // env.json 의 API 키(ANTHROPIC_API_KEY, TYPECAST_API_KEY)를 앱에 전달한다.
+  "dart.flutterRunAdditionalArgs": ["--dart-define-from-file=env.json"]
+}

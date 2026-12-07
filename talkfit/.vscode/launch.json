@@ -1,0 +1,27 @@
+{
+  // API 키(env.json)는 .vscode/settings.json 의 dart.flutterRunAdditionalArgs 로 모든 실행에 적용된다.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TalkFit (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome"
+    },
+    {
+      "name": "TalkFit (Edge)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "edge"
+    },
+    {
+      "name": "TalkFit (Windows)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "windows"
+    }
+  ]
+}
